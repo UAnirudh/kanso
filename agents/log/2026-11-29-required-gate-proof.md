@@ -48,6 +48,10 @@ GitHub does with it.
 - Afterwards `main` was still at `2d64fa1` (no accidental merge), and
   `grep "RUN false" Dockerfile` on the working tree returned nothing, so the broken build did not
   survive the branch.
+- This docs change is PR [#25](https://github.com/UAnirudh/kanso/pull/25); run 46298879498 on
+  `b8ba365` → all five checks green (`docker build · volume smoke` 103 s, `playwright acceptance`
+  114 s, `typecheck · test · build` 35 s, `schema upgrade from previous release` 22 s,
+  `npm audit (high)` 10 s) and the PR read `mergeable_state: clean`.
 
 ## Not verified
 
@@ -63,9 +67,10 @@ GitHub does with it.
 
 ## Next step
 
-Nothing on T-022. The next CI-shaped gap is coordination, not coverage: `strict` is off, so a pull
-request can merge untested against today's `main` — enabling `strict` (require branches to be up to
-date) is the smallest change with the largest remaining risk reduction.
+Review and merge PR #25; it is docs only and its five checks are green. After that, nothing remains
+on T-022. The next CI-shaped gap is coordination, not coverage: `strict` is off, so a pull request
+can merge untested against today's `main` — enabling `strict` (require branches to be up to date) is
+the smallest change with the largest remaining risk reduction.
 
 ## Open questions
 
