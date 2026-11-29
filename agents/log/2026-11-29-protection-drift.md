@@ -27,8 +27,11 @@ both sides and fails on either direction.
 - `.github/workflows/protection-drift.yml` — `schedule` (06:17 UTC) + `workflow_dispatch` +
   `pull_request` scoped to this workflow and the script, so a change to either is exercised on its own
   pull request rather than on tomorrow's run. `permissions: contents: read, actions: read`, no
-  secret, and one step (`node scripts/protection-drift.mjs`) — no checkout, no setup-node, no
-  `npm ci`, because the script only calls the API. The branch and workflow are constants in the
+  secret, and two steps: `actions/checkout` plus the script. `setup-node` and `npm ci` are gone —
+  the image already ships Node (v24 on this runner) and the script imports nothing, so they pinned
+  a version it never used. Dropping `checkout` too was tried and fails in four seconds with
+  `Cannot find module '/home/runner/work/kanso/kanso/scripts/protection-drift.mjs'`: the check is a
+  file that has to be on disk, not only API calls. The branch and workflow are constants in the
   script (`main`, `ci.yml`): nothing ever set the `PROTECTION_BRANCH`/`CI_WORKFLOW` knobs I first
   added, so they are gone rather than undocumented.
 - `AGENTS.md` §7 — a paragraph naming the check and what a drift failure means: renaming a job means

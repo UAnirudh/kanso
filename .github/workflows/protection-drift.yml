@@ -37,9 +37,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Nothing but the script: no checkout, no setup-node, no `npm ci`. It imports nothing
-      # and only calls the API, so the runner's preinstalled Node runs it directly and this
-      # check cannot drift with the lockfile or the action versions.
+      # The script has to be on disk, so checkout stays: without it the job dies in four
+      # seconds with `Cannot find module …/scripts/protection-drift.mjs`. Node itself is
+      # already on the image (v24 there), and the script imports nothing, so `setup-node`
+      # and `npm ci` would add only a version pin it does not need.
+      - uses: actions/checkout@v4
+
       - run: node scripts/protection-drift.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
