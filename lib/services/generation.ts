@@ -1,3 +1,4 @@
+import { nowDate } from "../clock";
 import { getDb, newId, nowIso } from "../db";
 import { badRequest, forbidden, notFound } from "../errors";
 import { insertApp, requireAppAccess, updateApp, type App, type AppAccess } from "../repo/apps";
@@ -18,7 +19,7 @@ function nodeIdFactory(): () => string {
 }
 
 function relativeDate(offsetDays: number): string {
-  const date = new Date();
+  const date = nowDate();
   date.setUTCHours(12, 0, 0, 0);
   date.setUTCDate(date.getUTCDate() + offsetDays);
   return date.toISOString().slice(0, 10);

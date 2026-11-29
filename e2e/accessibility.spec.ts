@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { generateWorkspace, openPage, switchTheme } from "./workspace";
 
 /**
  * T-012: the accessibility gate.
@@ -56,36 +58,6 @@ async function audit(page: Page, surface: string) {
     ),
     `${surface} has serious or critical axe violations`,
   ).toEqual([]);
-}
-
-async function switchTheme(page: Page, theme: "light" | "dark") {
-  await page.getByRole("button", { name: "Appearance settings" }).click();
-  const option = page.getByRole("button", { name: theme, exact: true });
-  await option.click();
-  await expect(page.locator(".surface")).toHaveAttribute("data-theme", theme);
-  await expect(option).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Close appearance settings" }).click();
-  await expect(option).toHaveCount(0);
-}
-
-async function openPage(page: Page, title: string, marker: string) {
-  await page
-    .getByRole("navigation", { name: "Application pages" })
-    .getByRole("button", { name: title, exact: true })
-    .click();
-  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-  await expect(page.locator(marker).first()).toBeVisible();
-}
-
-// Generated documents start in the light palette, so each test scans that
-// palette first and only then switches, the way a person would.
-async function generateWorkspace(page: Page, prompt: string, marker: string) {
-  await page.goto("/");
-  await page.fill("#app-prompt", prompt);
-  await page.getByRole("button", { name: "Generate", exact: true }).click();
-  await expect(page).toHaveURL(/\/apps\/app_/, { timeout: 40_000 });
-  await expect(page.locator(".surface")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator(marker).first()).toBeVisible();
 }
 
 test("dashboard and account page meet WCAG A/AA", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { nowDate } from "./clock";
 import type { AppRecord, TaskPriority, TaskStatus } from "./interface/types";
 import { TASK_PRIORITIES, TASK_STATUSES } from "./interface/types";
 import { parseDate, todayIso } from "./format";
@@ -50,7 +51,7 @@ function startOfWeek(date: Date): Date {
 }
 
 export function weeklyCompletions(tasks: AppRecord[], weeks: number): SeriesPoint[] {
-  const start = startOfWeek(new Date());
+  const start = startOfWeek(nowDate());
   start.setDate(start.getDate() - (weeks - 1) * 7);
   const buckets: SeriesPoint[] = [];
 
