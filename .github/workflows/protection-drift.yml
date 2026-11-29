@@ -1,0 +1,48 @@
+# Protection drift: main's required checks must match the checks ci.yml reports.
+#
+# The five required contexts on main are literal strings copied from ci.yml's job
+# `name:` fields, and nothing on GitHub's side checks them against reality. Rename a
+# job and protection keeps waiting for the old name, so main can no longer merge at all
+# — no check goes red, because the renamed one is green. The opposite case is quieter: a
+# new job nobody adds to protection gates nothing, which is how `migrations`, `docker`
+# and `audit` stayed advisory for several PRs (T-015).
+#
+# `scripts/protection-drift.mjs` reads both sides and fails on either direction, or on a
+# required context that is no longer pinned to the GitHub Actions app.
+name: Protection drift
+
+on:
+  # Daily is enough: drift only changes when someone edits ci.yml or protection, and the
+  # pull_request trigger below already covers the first case on the change itself.
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  # Self-test. Scoped to the two files that can make this check wrong, so a change to
+  # either is exercised on its own pull request instead of on tomorrow's schedule.
+  pull_request:
+    paths:
+      - .github/workflows/protection-drift.yml
+      - scripts/protection-drift.mjs
+
+# Read-only, and no secret: the classic protection endpoint needs Administration read,
+# which GITHUB_TOKEN does not have, so the script falls back to the branch endpoint, says
+# so in its output instead of passing blind, and skips the app-pinning check it cannot see.
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  drift:
+    name: protection drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The script has to be on disk, so checkout stays: without it the job dies in four
+      # seconds with `Cannot find module …/scripts/protection-drift.mjs`. Node itself is
+      # already on the image (v24 there), and the script imports nothing, so `setup-node`
+      # and `npm ci` would add only a version pin it does not need.
+      - uses: actions/checkout@v4
+
+      - run: node scripts/protection-drift.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

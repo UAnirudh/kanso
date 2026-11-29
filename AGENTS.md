@@ -181,6 +181,14 @@ branch that conflicts still gets no run at all, as described above. The cost is 
 pull request that loses the race; the return is that a branch tested against a stale base can no
 longer land code nobody has run against today's `main`.
 
+A scheduled check does the comparing. `.github/workflows/protection-drift.yml` runs
+`scripts/protection-drift.mjs` daily at 06:17 UTC and on any change to either file: it reads
+`main`'s required contexts and the job names of `ci.yml`'s latest completed push run, and fails when
+they differ in either direction — a required context that no job reports (every pull request
+unmergeable, with no red check to point at) or a job nobody requires (green, gating nothing).
+Renaming a job therefore means updating protection in the same change; running the script locally
+reproduces the failure.
+
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.
 
