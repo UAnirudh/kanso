@@ -51,6 +51,8 @@ file and fails the check when live protection differs from it.
   - an extra context in the file → exit **1**, `FAIL: expected context "…" is no longer required`;
   - a dropped context → exit **1**, `FAIL: … requires "…", which agents/protection.expected.json
     does not record`.
+  - `appId: 1` → exit **1**, `FAIL: required context "…" is not pinned to the GitHub Actions
+    app (1)`.
 - Why the read-only path exists at all: the branch endpoint
   (`GET /branches/main`, which `github.token` can read) returns exactly `enabled` and
   `required_status_checks` — no `enforce_admins`, no force-push or deletion flag. So CI with only
@@ -66,17 +68,20 @@ file and fails the check when live protection differs from it.
   readable with Metadata read — neither was done here.
 - No setting was actually changed in the UI to watch the daily run go red; the negative cases above
   change the expected side instead, which exercises the same comparison.
-- The workflow's own run is the real exercise of the `github.token` path; it had not completed when
-  this entry was written.
+- The workflow's own run exercised the `github.token` path (run **46303706248**): `live from: branch
+  endpoint (no app pin, partial settings)`, then `::warning::strict (expected true),
+  allowForcePushes (expected false), allowDeletions (expected false). Add a PROTECTION_TOKEN secret
+  with Administration read to verify these.` and `OK: … 1 of 4 settings verified`. That is the blind
+  spot below, measured rather than assumed.
 - Nothing else ran locally: no `typecheck`, `test`, `build` or `test:e2e` — one JSON file, one
   script and comments changed, and the script imports only `node:fs`.
 
 ## Next step
 
-Merge the pull request once the five `ci.yml` checks and `protection drift` are green, then decide
-between the two ways to make the daily run verify all four settings: add a `PROTECTION_TOKEN` secret
-with Administration read, or migrate protection to a ruleset (readable with Metadata read, and
-audit-logged for bypasses).
+Landed as #31 (`5568995`) with the five `ci.yml` checks and `protection drift` green, and `main`'s
+push run green (`CI` 46304012056, five contexts, plus `pages`). What remains is the decision under
+Open questions: a `PROTECTION_TOKEN` secret (Administration: read), or a ruleset migration, so the
+daily run verifies all four settings instead of one.
 
 ## Open questions
 
