@@ -82,3 +82,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-28 | [All five CI gates required on main](2026-11-28-required-deploy-checks.md) | T-022 |
 | 2026-11-27 | [Accessibility gate: the personal template's pages](2026-11-27-a11y-personal.md) | T-023 |
 | 2026-11-29 | [A red Docker gate refuses the merge](2026-11-29-required-gate-proof.md) | T-022 |
+| 2026-11-29 | [`strict` required checks: a stale base can no longer merge](2026-11-29-strict-required-checks.md) | T-024 |
