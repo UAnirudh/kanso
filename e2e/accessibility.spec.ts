@@ -1,5 +1,5 @@
 import { audit } from "./axe";
-import { test } from "./fixtures";
+import { expect, test } from "./fixtures";
 import { generateWorkspace, openPage, switchTheme } from "./workspace";
 
 /**
