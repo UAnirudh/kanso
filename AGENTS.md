@@ -182,12 +182,19 @@ pull request that loses the race; the return is that a branch tested against a s
 longer land code nobody has run against today's `main`.
 
 A scheduled check does the comparing. `.github/workflows/protection-drift.yml` runs
-`scripts/protection-drift.mjs` daily at 06:17 UTC and on any change to either file: it reads
-`main`'s required contexts and the job names of `ci.yml`'s latest completed push run, and fails when
-they differ in either direction — a required context that no job reports (every pull request
-unmergeable, with no red check to point at) or a job nobody requires (green, gating nothing).
-Renaming a job therefore means updating protection in the same change; running the script locally
-reproduces the failure.
+`scripts/protection-drift.mjs` daily at 06:17 UTC and on any change to the script, the workflow or
+`agents/protection.expected.json`: it compares live protection with that file — the five contexts,
+their app pin, `strict`, `enforce_admins`, force pushes and deletions — and, separately, the
+contexts with the job names of `ci.yml`'s latest completed push run. It fails when a context is no
+longer required (a gate was removed), when protection requires one the file does not record, when a
+required context is reported by no job (every pull request unmergeable, with no red check to point
+at), when a job nobody requires stays advisory (green, gating nothing), when the app pin is lost, or
+when any of the four settings differs from the file. Renaming a job or relaxing a setting therefore
+means changing protection and the file together, in the same pull request, so the diff shows which
+gate was given up; changing it in the UI alone is what this check exists to catch. `GITHUB_TOKEN`
+can read only the contexts and `enforce_admins` (through `enforcement_level`), so the other three
+are printed as UNVERIFIED unless a `PROTECTION_TOKEN` secret with Administration read is set —
+until then, a local run of the script is the full posture check.
 
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.
