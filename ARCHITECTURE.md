@@ -442,6 +442,21 @@ initials are the only per-run pixels in frame and are masked. What this still ca
 focus states, dialogs, the assistant preview, phone widths, and anything that changes only after
 interaction — the same blind spot the axe gate has, and the next slice of both.
 
+**ADR-18 — The accessibility gate covers open overlays and the phone layout.**
+ADR-14…17 each open a page and scan it at rest. That left the surfaces a guest actually works in
+outside the gate: the task, members and version-history overlays, the assistant's pending preview
+(the only screen where a proposal exists before it is saved), and the phone layout, where the top
+bar hides every text label behind an icon. `e2e/accessibility-states.spec.ts` now drives each of
+those real controls and runs the same serious/critical WCAG A/AA pass; the pass itself moved to
+`e2e/axe.ts` so both specs share one threshold. The first run found two defects, fixed rather
+than suppressed: below `md` the Customize button's label is `display: none`, so the icon-only
+button had no accessible name (`button-name`, critical) and now carries an `aria-label`; and the
+"(not saved)" suffix in the preview banner was 70 %-opacity indigo, below 4.5:1 on the panel,
+and now uses the muted grey the rest of the chrome uses. The phone pass audits the canvas, the
+navigation sheet and the slide-over assistant while they are open. Still outside: hover and focus
+states, keyboard order and the accent/density variants — axe cannot see them, and driving the
+keyboard is the next slice.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
