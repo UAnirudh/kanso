@@ -167,11 +167,13 @@ browser and touches no `apt` sources — the two steps a stalling Ubuntu mirror 
 and a mirror without the archive failed outright on 2026-11-27 (`fonts-freefont-ttf` unavailable,
 exit 100). Bump the tag in the same change as `@playwright/test`: a mismatched image leaves
 Playwright looking for a Chromium revision it does not ship. The only row in this table CI still
-cannot run is the model-key check. `main` is protected: all five CI contexts are required status
-checks, each pinned to the GitHub Actions app — `typecheck · test · build`, `playwright acceptance`,
-`schema upgrade from previous release`, `docker build · volume smoke` and `npm audit (high)` — and
-admin bypass is disabled, so a red verify, e2e, schema, Docker or audit gate cannot merge, and a
-direct push is refused until the checks have run. Every change lands as a pull request whose checks
+cannot run is the model-key check. `main` is protected by the repository ruleset `main-protection`, whose bypass list is empty — nobody
+can step over it, the owner included — with all five CI contexts required and each pinned to the
+GitHub Actions app: `typecheck · test · build`, `playwright acceptance`,
+`schema upgrade from previous release`, `docker build · volume smoke` and `npm audit (high)`. So a
+red verify, e2e, schema, Docker or audit gate cannot merge, and a direct push is refused until the
+checks have run. Classic branch protection on `main` is off, and the drift check below fails if it
+is turned back on, so the posture is described in exactly one place. Every change lands as a pull request whose checks
 are green. `strict` is on too, so a pull request is mergeable only while its branch already contains
 everything on `main`: the five checks must have run against the tree that would land, not against a
 base that has since moved. If `main` advances while a PR is open, GitHub reports the branch as
@@ -183,18 +185,24 @@ longer land code nobody has run against today's `main`.
 
 A scheduled check does the comparing. `.github/workflows/protection-drift.yml` runs
 `scripts/protection-drift.mjs` daily at 06:17 UTC and on any change to the script, the workflow or
-`agents/protection.expected.json`: it compares live protection with that file — the five contexts,
-their app pin, `strict`, `enforce_admins`, force pushes and deletions — and, separately, the
-contexts with the job names of `ci.yml`'s latest completed push run. It fails when a context is no
-longer required (a gate was removed), when protection requires one the file does not record, when a
-required context is reported by no job (every pull request unmergeable, with no red check to point
-at), when a job nobody requires stays advisory (green, gating nothing), when the app pin is lost, or
-when any of the four settings differs from the file. Renaming a job or relaxing a setting therefore
-means changing protection and the file together, in the same pull request, so the diff shows which
-gate was given up; changing it in the UI alone is what this check exists to catch. `GITHUB_TOKEN`
-can read only the contexts and `enforce_admins` (through `enforcement_level`), so the other three
-are printed as UNVERIFIED unless a `PROTECTION_TOKEN` secret with Administration read is set —
-until then, a local run of the script is the full posture check.
+`agents/protection.expected.json`: it reads the rules that actually apply to `main`
+(`/rules/branches/main`) and compares them with that file — the five contexts, their app pin,
+`strict`, force pushes and deletions — and, separately, the contexts with the job names of
+`ci.yml`'s latest completed push run. It fails when a context is no longer required (a gate was
+removed), when the rules require one the file does not record, when a required context is
+reported by no job (every pull request unmergeable, with no red check to point at), when a job
+nobody requires stays advisory (green, gating nothing), when the app pin is lost, when any of
+the four settings differs, when the named ruleset is missing or no longer `active`, when a
+second ruleset also targets `main`, or when classic branch protection is switched back on.
+Renaming a job or relaxing a setting therefore means changing the ruleset and the file together,
+in the same pull request, so the diff shows which gate was given up; changing it in the UI alone
+is what this check exists to catch. The rules are readable with `GITHUB_TOKEN` (`contents: read`)
+— that is why protection is a ruleset and not a classic branch protection rule, whose endpoint
+needs Administration read — so the scheduled run verifies `strict`, force pushes, deletions, the
+contexts and the pin. One value it cannot see is the ruleset's bypass list: GitHub returns
+`bypass_actors` only to a caller with write access to the ruleset, so `enforceAdmins` prints as
+UNVERIFIED unless a `PROTECTION_TOKEN` secret with that access is set — until then, a local run
+of the script is the full posture check.
 
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.

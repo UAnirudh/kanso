@@ -1,5 +1,9 @@
 {
   "branch": "main",
+  "ruleset": {
+    "name": "main-protection",
+    "enforcement": "active"
+  },
   "requiredStatusChecks": {
     "appId": 15368,
     "contexts": [

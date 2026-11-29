@@ -86,3 +86,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-29 | [Protection drift: a scheduled check that the required contexts still exist](2026-11-29-protection-drift.md) | T-027 |
 | 2026-11-29 | [Visual-regression gate: both templates, both themes](2026-11-29-visual-regression.md) | T-025 |
 | 2026-11-29 | [Protection posture: a settings change cannot weaken main quietly](2026-11-29-protection-posture.md) | T-028 |
+| 2026-11-29 | [Protection moved to a ruleset, so the drift check can see the settings](2026-11-29-protection-ruleset.md) | T-029 |
