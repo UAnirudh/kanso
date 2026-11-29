@@ -420,6 +420,28 @@ pages inherit the Calendar and `--s-danger` repairs from ADR-15 because they sha
 components. What the gate still cannot see is unchanged: keyboard order, focus management,
 screen-reader announcements, and the accent, density and navigation variants.
 
+**ADR-17 — Layout regressions are gated by screenshots, on a pinned clock.**
+ADR-16's axe gate reads the accessibility tree; it cannot see two cards overlapping, a kanban
+column clipped at the viewport edge, or a chart label escaping its card. Those are exactly the
+defects the Phase 3 visual QA pass found by hand in 15 screenshots, and nothing stopped them
+coming back. `e2e/visual.spec.ts` now captures every page of both generated templates in both
+palettes (14 baselines) with `toHaveScreenshot` and fails the `e2e` job when more than 0.2% of the
+pixels move. Two decisions make that a gate instead of a flake. First, the clock: seeds are dated
+relative to "today" and the calendar renders the current month, so an unpinned baseline would age
+out within a day. `lib/clock.ts` is now the server's single clock, `playwright.config.ts` pins it
+through `KANSO_TEST_NOW` for the whole e2e run (honoured only outside production, so a stray
+variable cannot freeze sessions, budgets or rate limits in a deployment), and `e2e/fixtures.ts`
+freezes every page at that instant with `page.clock.setFixedTime` — the whole suite, not only the
+screenshots: a browser clock that disagrees with the server's HTML formats a notes timestamp
+differently, and React regenerates the tree. The browser is also pinned to UTC so a local date
+does not depend on the runner's timezone. Second, the renderer: a
+screenshot is a picture of a font rasterizer, so baselines are produced by the same
+`mcr.microsoft.com/playwright:v1.65.1-noble` image the `e2e` job runs in, and the spec skips on
+other platforms rather than comparing pixels it cannot match. The random guest name and its
+initials are the only per-run pixels in frame and are masked. What this still cannot see: hover and
+focus states, dialogs, the assistant preview, phone widths, and anything that changes only after
+interaction — the same blind spot the axe gate has, and the next slice of both.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)

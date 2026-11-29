@@ -25,8 +25,8 @@ on:
       - scripts/protection-drift.mjs
 
 # Read-only, and no secret: the classic protection endpoint needs Administration read,
-# which GITHUB_TOKEN does not have, so the script falls back to the branch endpoint and
-# says so in its output instead of passing blind.
+# which GITHUB_TOKEN does not have, so the script falls back to the branch endpoint, says
+# so in its output instead of passing blind, and skips the app-pinning check it cannot see.
 permissions:
   contents: read
   actions: read
@@ -37,14 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      # No `npm ci`: the script imports nothing, which keeps this check independent of a
-      # lockfile it is not testing.
+      # Nothing but the script: no checkout, no setup-node, no `npm ci`. It imports nothing
+      # and only calls the API, so the runner's preinstalled Node runs it directly and this
+      # check cannot drift with the lockfile or the action versions.
       - run: node scripts/protection-drift.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}

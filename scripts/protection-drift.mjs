@@ -25,8 +25,10 @@
 const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const REPO = process.env.GITHUB_REPOSITORY;
 const TOKEN = process.env.GITHUB_TOKEN;
-const BRANCH = process.env.PROTECTION_BRANCH ?? "main";
-const WORKFLOW = process.env.CI_WORKFLOW ?? "ci.yml";
+// One branch, one workflow. This check exists for main's protection and ci.yml's jobs, so
+// neither is a setting: a second workflow would need its own comparison, not an env var.
+const BRANCH = "main";
+const WORKFLOW = "ci.yml";
 const ACTIONS_APP_ID = 15368;
 
 /**

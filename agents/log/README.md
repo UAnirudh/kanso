@@ -83,4 +83,5 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-27 | [Accessibility gate: the personal template's pages](2026-11-27-a11y-personal.md) | T-023 |
 | 2026-11-29 | [A red Docker gate refuses the merge](2026-11-29-required-gate-proof.md) | T-022 |
 | 2026-11-29 | [`strict` required checks: a stale base can no longer merge](2026-11-29-strict-required-checks.md) | T-024 |
-| 2026-11-29 | [Protection drift: a scheduled check that the required contexts still exist](2026-11-29-protection-drift.md) | T-025 |
+| 2026-11-29 | [Protection drift: a scheduled check that the required contexts still exist](2026-11-29-protection-drift.md) | T-027 |
+| 2026-11-29 | [Visual-regression gate: both templates, both themes](2026-11-29-visual-regression.md) | T-025 |

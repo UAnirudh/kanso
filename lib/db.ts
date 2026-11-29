@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { nowDate } from "./clock";
 
 export const PROJECT_ROOT = process.cwd();
 
@@ -101,5 +102,5 @@ export function newId(prefix: string): string {
 }
 
 export function nowIso(): string {
-  return new Date().toISOString();
+  return nowDate().toISOString();
 }

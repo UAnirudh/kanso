@@ -71,7 +71,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest unit suite (engine, planner, validation, accounts, sessions, credential budgets) |
 | `npm run e2e:setup` | One-time browser setup: Chromium plus its system libraries, no root needed |
-| `npm run test:e2e` | Playwright acceptance and axe accessibility suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
+| `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:reset` | Delete the local database (schema rebuilds on next request) |
 | `node scripts/shots.mjs` | Screenshot the running app to `screenshots/` for visual QA |
@@ -187,6 +187,14 @@ interface over the same shared data, viewer role enforcement at the API, version
 mobile layout and assistant behaviour, recovery after the first browser clears its cookie, plus a
 separate spec for cookieless requests, the health endpoint, the absence of an owner row and role
 boundaries.
+
+`e2e/accessibility.spec.ts` and `e2e/visual.spec.ts` walk every page of both templates in both
+themes. The visual gate compares each page against a baseline in `e2e/visual.spec.ts-snapshots/`;
+baselines are rendered by the same `mcr.microsoft.com/playwright:v1.65.1-noble` image the `e2e`
+job uses, so the spec skips on other platforms. Regenerate them inside that image with
+`npx playwright test e2e/visual.spec.ts --update-snapshots`. The suite pins the server and browser
+clock to one instant (ADR-17), so generated due dates and the calendar month cannot move a
+baseline.
 
 ## Deployment
 

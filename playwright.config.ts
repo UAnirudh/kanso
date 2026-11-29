@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { PINNED_NOW } from "./e2e/pinned-time";
 
 const PORT = 3100;
 const baseURL = `http://127.0.0.1:${PORT}`;
@@ -6,7 +7,12 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 export default defineConfig({
   testDir: "./e2e",
   timeout: 120_000,
-  expect: { timeout: 20_000 },
+  expect: {
+    timeout: 20_000,
+    // ADR-17: a screenshot is a picture of a font rasterizer, so a few stray
+    // pixels are tolerated; a moved or resized element is far above this.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.002 },
+  },
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -15,6 +21,9 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // The generated calendar reads local dates from the browser clock, so the
+    // day of a screenshot must not depend on the machine's timezone.
+    timezoneId: "UTC",
   },
   projects: [
     {
@@ -31,6 +40,9 @@ export default defineConfig({
       DATABASE_PATH: ".data/e2e.db",
       NEXT_PUBLIC_APP_URL: baseURL,
       GROQ_API_KEY: "",
+      // Pins seed due dates and record timestamps to the browser clock the
+      // visual spec freezes (ADR-17); ignored in production.
+      KANSO_TEST_NOW: PINNED_NOW,
     },
   },
 });

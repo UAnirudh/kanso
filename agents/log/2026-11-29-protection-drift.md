@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29
 - Agent: codebuff
-- Task: T-025
+- Task: T-027
 - Branch: `agent/protection-drift`
 
 ## Goal
@@ -27,7 +27,10 @@ both sides and fails on either direction.
 - `.github/workflows/protection-drift.yml` — `schedule` (06:17 UTC) + `workflow_dispatch` +
   `pull_request` scoped to this workflow and the script, so a change to either is exercised on its own
   pull request rather than on tomorrow's run. `permissions: contents: read, actions: read`, no
-  secret, no `npm ci` (the script imports nothing).
+  secret, and one step (`node scripts/protection-drift.mjs`) — no checkout, no setup-node, no
+  `npm ci`, because the script only calls the API. The branch and workflow are constants in the
+  script (`main`, `ci.yml`): nothing ever set the `PROTECTION_BRANCH`/`CI_WORKFLOW` knobs I first
+  added, so they are gone rather than undocumented.
 - `AGENTS.md` §7 — a paragraph naming the check and what a drift failure means: renaming a job means
   updating protection in the same change.
 - `agents/tasks.md` — T-025 row. `agents/log/README.md` — index row. This entry.

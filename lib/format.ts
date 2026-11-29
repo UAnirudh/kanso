@@ -1,3 +1,5 @@
+import { nowDate } from "./clock";
+
 const MONTHS = [
   "Jan",
   "Feb",
@@ -14,7 +16,7 @@ const MONTHS = [
 ];
 
 export function todayIso(): string {
-  const now = new Date();
+  const now = nowDate();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
     now.getDate(),
   ).padStart(2, "0")}`;
@@ -59,7 +61,7 @@ export function formatDateTime(iso: string): string {
 
 export function relativeTime(iso: string): string {
   const then = new Date(iso).getTime();
-  const diff = Date.now() - then;
+  const diff = nowDate().getTime() - then;
   const minutes = Math.round(diff / 60000);
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes}m ago`;

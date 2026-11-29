@@ -96,7 +96,9 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 - [x] Keyboard: Escape closes dialogs/drawers, focus restored, edit toolbars are real buttons,
       Cmd/Ctrl-free single-key flows, visible focus rings.
 - [x] Reduced-motion support; contrast checked in light and dark surface themes.
-- [ ] Browser-level visual regression snapshots in CI.
+- [x] Browser-level visual-regression gate in CI: `e2e/visual.spec.ts` compares every page of
+      both generated templates in both themes (14 baselines) against screenshots rendered in the
+      pinned Playwright image (2026-11-29).
 - [x] Automated accessibility audit (axe) in CI: `e2e/accessibility.spec.ts` scans the
       dashboard, the account page and a generated workspace for serious/critical WCAG A/AA
       violations (2026-11-26), and every page of both generated templates in both interface themes
