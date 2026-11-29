@@ -14,7 +14,27 @@ export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
 
+/**
+ * Let finite animations settle before measuring.
+ *
+ * Playwright calls an element visible while it is still at `opacity: 0`, and the
+ * dialog panel rises over 180 ms. Axe cannot resolve a background through a
+ * partially transparent ancestor, so a dialog caught mid-rise reports every
+ * label inside it as low contrast — a state no person ever reads. Infinite
+ * animations (the pending-preview pulse) are skipped, since they never finish.
+ */
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    const running = document.getAnimations().filter((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      return timing?.iterations !== Infinity;
+    });
+    await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
 export async function audit(page: Page, surface: string) {
+  await settle(page);
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const blocking = results.violations.filter((violation) =>
     BLOCKING_IMPACTS.has(violation.impact ?? ""),
