@@ -172,7 +172,14 @@ checks, each pinned to the GitHub Actions app — `typecheck · test · build`, 
 `schema upgrade from previous release`, `docker build · volume smoke` and `npm audit (high)` — and
 admin bypass is disabled, so a red verify, e2e, schema, Docker or audit gate cannot merge, and a
 direct push is refused until the checks have run. Every change lands as a pull request whose checks
-are green.
+are green. `strict` is on too, so a pull request is mergeable only while its branch already contains
+everything on `main`: the five checks must have run against the tree that would land, not against a
+base that has since moved. If `main` advances while a PR is open, GitHub reports the branch as
+behind and refuses the merge however green the checks are — merge `main` into the branch (do not
+rebase or force-push) and wait for the five contexts to report again on the new merge commit. A
+branch that conflicts still gets no run at all, as described above. The cost is one extra run per
+pull request that loses the race; the return is that a branch tested against a stale base can no
+longer land code nobody has run against today's `main`.
 
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.
