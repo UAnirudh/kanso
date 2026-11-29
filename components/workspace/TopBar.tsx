@@ -242,6 +242,9 @@ export function TopBar({
         <button
           type="button"
           onClick={onToggleEdit}
+          // The visible label is hidden below `md`, so the name has to survive on
+          // phones: without this the icon-only button had no accessible name.
+          aria-label={editMode ? "Editing" : "Customize"}
           aria-pressed={editMode}
           className={`btn tap-target ${editMode ? "btn-secondary border-[#8b7cf8]/50 text-[#c4baff]" : "btn-ghost"}`}
         >

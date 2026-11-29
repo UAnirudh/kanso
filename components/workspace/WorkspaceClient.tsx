@@ -642,7 +642,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
                 <Eye size={12} className="text-[#a496ff]" aria-hidden />
                 <span className="text-[11.5px] text-[#c4baff]">
                   Preview · <span className="text-[#e8e9ee]">{proposal.summary}</span>{" "}
-                  <span className="text-[#8b7cf8]/70">(not saved)</span>
+                  <span className="text-[#8a8d98]">(not saved)</span>
                 </span>
               </span>
               <div className="ml-auto flex items-center gap-1.5">

@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import { audit } from "./axe";
 import { expect, test } from "./fixtures";
 import { generateWorkspace, openPage, switchTheme } from "./workspace";
 
@@ -24,9 +23,6 @@ import { generateWorkspace, openPage, switchTheme } from "./workspace";
  * ADR-16).
  */
 
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
-
 // Each template page renders a different set of catalog components, so every
 // one needs its own pass: the marker proves the page actually mounted before
 // axe looks at it.
@@ -42,23 +38,6 @@ const PERSONAL_PAGES = [
   { title: "Calendar", marker: '[data-node-type="Calendar"]' },
   { title: "Progress", marker: '[data-node-type="ProgressChart"]' },
 ];
-
-async function audit(page: Page, surface: string) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const blocking = results.violations.filter((violation) =>
-    BLOCKING_IMPACTS.has(violation.impact ?? ""),
-  );
-
-  expect(
-    blocking.map(
-      (violation) =>
-        `${violation.id} (${violation.impact}): ${violation.nodes
-          .map((node) => node.target.join(" "))
-          .join(", ")}`,
-    ),
-    `${surface} has serious or critical axe violations`,
-  ).toEqual([]);
-}
 
 test("dashboard and account page meet WCAG A/AA", async ({ page }) => {
   await page.goto("/");
