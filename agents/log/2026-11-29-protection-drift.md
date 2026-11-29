@@ -43,6 +43,14 @@ both sides and fails on either direction.
 - `diffProtection` exercised directly, both directions: identical sets → `{missing:[],extra:[]}`;
   a renamed job (`b` → `B`) → `{missing:["b"],extra:["B"]}`; a new unrequired job → `{extra:["c"]}`.
   So a rename fails on both counts in one run, which is the message the next agent needs.
+- CI, on this change (PR #29, `c54ba02`): the `protection drift` job
+  ([46301258353](https://github.com/UAnirudh/kanso/actions/runs/46301258353/job/141466482495), 7 s)
+  printed the five required contexts, the five reported job names from run 46300947937, the line
+  `note: app pinning not readable with this token; checked contexts only` and
+  `OK: 5 required contexts all reported, and every job required`. That is the fallback path proven:
+  the job token holds only `Actions: read, Contents: read, Metadata: read`, the classic endpoint
+  refused it, and the branch endpoint answered — so the contexts are real, not an empty set that
+  passed by accident. The other five checks were green on the same commit.
 - The scheduled job cannot be observed firing from here; what is verified is the script against the
   real repository, which is the only part that can be wrong.
 - Separate, requested check: `main`'s push run for the #27 merge (`5edec68`) is green — CI run
@@ -52,9 +60,11 @@ both sides and fails on either direction.
 
 ## Not verified
 
-- The `pull_request` trigger's run has not happened yet at the time of writing; CI runs the same
-  script with `github.token`, which is the run that proves the fallback path (branch endpoint, no app
-  ids). If that read is refused, the job fails with an explicit message instead of reporting OK.
+- **App pinning is not checked in CI.** `github.token` cannot be granted Administration read, so the
+  run reads contexts from the branch endpoint, which omits `app_id`; the script says so on its own
+  line rather than implying the pin was checked. The pinning check runs only with an admin token,
+  as it did locally. Making CI check it would mean adding an `Administration: read` token as a
+  secret, which nobody has asked for.
 - Drift was not injected into the live repository: renaming a job in `ci.yml` or editing protection to
   a bogus context would have to be undone, and would leave `main` unmergeable in between. The
   detection is verified by the pure-function cases above, not by a real drift event.
