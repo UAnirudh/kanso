@@ -1,0 +1,19 @@
+{
+  "branch": "main",
+  "requiredStatusChecks": {
+    "appId": 15368,
+    "contexts": [
+      "typecheck · test · build",
+      "playwright acceptance",
+      "schema upgrade from previous release",
+      "docker build · volume smoke",
+      "npm audit (high)"
+    ]
+  },
+  "settings": {
+    "strict": true,
+    "enforceAdmins": true,
+    "allowForcePushes": false,
+    "allowDeletions": false
+  }
+}

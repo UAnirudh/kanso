@@ -22,6 +22,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/protection-drift.yml
+      - agents/protection.expected.json
       - scripts/protection-drift.mjs
 
 # Read-only, and no secret: the classic protection endpoint needs Administration read,
@@ -46,3 +47,7 @@ jobs:
       - run: node scripts/protection-drift.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Optional, and the only way this job can check `strict`, force pushes and deletions:
+          # `github.token` cannot be granted Administration read. Without the secret the script
+          # prints those three as UNVERIFIED instead of pretending they passed.
+          PROTECTION_TOKEN: ${{ secrets.PROTECTION_TOKEN }}
