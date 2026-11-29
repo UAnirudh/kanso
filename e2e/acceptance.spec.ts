@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { PINNED_NOW } from "./pinned-time";
 
 /**
  * The non-negotiable acceptance scenario, exercised against a real server,
@@ -17,6 +19,9 @@ const PROMPT =
   "Create a project management application with team workspaces, a kanban board, a calendar and delivery analytics";
 
 async function openDashboard(page: Page) {
+  // These tests create their own contexts, so they get no `page` fixture from
+  // `e2e/fixtures.ts` and must pin the clock before the first navigation.
+  await page.clock.setFixedTime(new Date(PINNED_NOW));
   await page.goto("/");
   await expect(page).toHaveURL(/\/dashboard/);
   const chip = page.getByTestId("guest-name").first();
