@@ -201,8 +201,9 @@ is what this check exists to catch. The rules are readable with `GITHUB_TOKEN` (
 needs Administration read — so the scheduled run verifies `strict`, force pushes, deletions, the
 contexts and the pin. One value it cannot see is the ruleset's bypass list: GitHub returns
 `bypass_actors` only to a caller with write access to the ruleset, so `enforceAdmins` prints as
-UNVERIFIED unless a `PROTECTION_TOKEN` secret with that access is set — until then, a local run
-of the script is the full posture check.
+UNVERIFIED without one. The repository secret `PROTECTION_TOKEN` holds a token with that
+access (set 2026-11-30), so the daily job verifies all four settings; a fork pull request
+receives no secrets and still prints the gap as a warning rather than a pass.
 
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.
