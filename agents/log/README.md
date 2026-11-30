@@ -88,3 +88,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-29 | [Protection posture: a settings change cannot weaken main quietly](2026-11-29-protection-posture.md) | T-028 |
 | 2026-11-29 | [Protection moved to a ruleset, so the drift check can see the settings](2026-11-29-protection-ruleset.md) | T-029 |
 | 2026-11-29 | [Accessibility gate: overlays and the phone layout](2026-11-29-a11y-states.md) | T-030 |
+| 2026-11-29 | [Calendar chips truncate with an ellipsis](2026-11-29-calendar-chips.md) | T-026 |

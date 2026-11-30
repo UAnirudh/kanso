@@ -714,10 +714,12 @@ select.s-input {
 .cal-task {
   display: flex;
   align-items: center;
+  min-width: 0;
   min-height: 18px;
   font-size: 9.5px;
   line-height: 1.25;
   white-space: nowrap;
+  overflow: hidden;
   padding: 1.5px 4px;
   border-radius: 3px;
   background: var(--s-accent-soft);
@@ -728,6 +730,14 @@ select.s-input {
 }
 .surface[data-theme="dark"] .cal-task {
   color: var(--s-accent);
+}
+/* A title wider than its cell ends in an ellipsis instead of being cut by the
+   cell's overflow; the chip's `title` still carries the whole string. */
+.cal-task-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Stacked chips share one cell, so each target grows away from its neighbour:
    the first upwards over the day number, the second downwards. */

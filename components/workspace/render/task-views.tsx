@@ -431,7 +431,7 @@ export function CalendarView({ node }: { node: InterfaceNode }) {
                     onClick={() => api.openTask(task)}
                     title={task.title}
                   >
-                    {task.title}
+                    <span className="cal-task-label">{task.title}</span>
                   </button>
                 ))}
                 {cell.tasks.length > 2 && (
