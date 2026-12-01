@@ -1,0 +1,11 @@
+{
+  "fixture": "server-error",
+  "notes": "A transient 5xx. The adapter retries exactly once, so this fixture pairs with a valid proposal to prove the second attempt is used.",
+  "status": 500,
+  "body": {
+    "error": {
+      "message": "The fixture provider hit an internal error.",
+      "type": "server_error"
+    }
+  }
+}

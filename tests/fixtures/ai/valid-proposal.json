@@ -1,0 +1,25 @@
+{
+  "fixture": "valid-proposal",
+  "notes": "OpenAI-compatible chat-completions body for the signature request. {{component:TaskBoard}} is resolved to the generated document's real node id before replay, because generated ids are random.",
+  "status": 200,
+  "body": {
+    "id": "chatcmpl_fixture_valid",
+    "object": "chat.completion",
+    "model": "qwen/qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"summary\":\"Dark workspace, tasks left, progress chart right\",\"message\":\"Moved your tasks to the left, added a progress chart on the right and switched to dark mode. Preview it, then apply.\",\"operations\":[{\"op\":\"moveComponent\",\"page\":\"overview\",\"id\":\"{{component:TaskBoard}}\",\"column\":1,\"span\":7},{\"op\":\"addComponent\",\"page\":\"overview\",\"type\":\"ProgressChart\",\"column\":8,\"span\":4},{\"op\":\"setTheme\",\"theme\":\"dark\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1187,
+      "completion_tokens": 128,
+      "total_tokens": 1315
+    }
+  }
+}

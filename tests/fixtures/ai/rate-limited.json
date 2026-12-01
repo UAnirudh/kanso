@@ -1,0 +1,12 @@
+{
+  "fixture": "rate-limited",
+  "notes": "Groq's 429 body shape. A rate limit is not retried: retrying spends the same quota and delays the user's error.",
+  "status": 429,
+  "body": {
+    "error": {
+      "message": "Rate limit reached for model qwen/qwen3-32b in organization org_fixture on requests per min (RPM): Limit 30, Used 30, Requested 1.",
+      "type": "requests",
+      "code": "rate_limit_exceeded"
+    }
+  }
+}
