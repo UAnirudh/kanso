@@ -38,6 +38,7 @@ import type {
   WorkspaceUser,
 } from "./types";
 import { CATALOG } from "@/lib/interface/catalog";
+import { diffDocuments } from "@/lib/interface/diff";
 
 interface WorkspaceProps {
   user: WorkspaceUser;
@@ -558,6 +559,11 @@ export function WorkspaceClient(props: WorkspaceProps) {
     return { added, changed };
   }, [previewing, proposal, document, currentPageKey]);
 
+  const proposalChanges = useMemo(
+    () => (proposal ? diffDocuments(document, proposal.proposedDocument, props.pages) : []),
+    [document, proposal, props.pages],
+  );
+
   const sidebarCollapsed =
     displayDocument.nav.collapsed || displayDocument.nav.width === "compact";
 
@@ -585,6 +591,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
     <AiPanel
       ai={props.ai}
       proposal={proposal}
+      changes={proposalChanges}
       busy={aiBusy}
       statusText={STATUS_STEPS[step] ?? STATUS_STEPS[0]!}
       error={aiError}

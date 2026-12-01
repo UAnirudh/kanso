@@ -115,7 +115,8 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 2. **Postgres migration + hosted deployment**, with documents in `jsonb`, revision diffs instead
    of snapshots, and per-workspace AI budget caps.
 3. **Deeper personalization controls**: drag-and-drop on the canvas, per-page saved presets,
-   a "start from another member's layout" flow, and a proposal diff view before apply.
+   a "start from another member's layout" flow, and a proposal diff view before apply
+   (component-level diff shipped 2026-12-01; the rest is still future work).
 
 ## Backlog after that
 
