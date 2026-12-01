@@ -117,6 +117,8 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
   await pageB.fill("#ai-prompt", "Switch to light mode and add a calendar to this page");
   await pageB.press("#ai-prompt", "Enter");
   await expect(pageB.getByText("Proposed change")).toBeVisible({ timeout: 40_000 });
+  // The preview names the component that will appear, not just the operation.
+  await expect(pageB.getByText("Calendar added")).toBeVisible();
   await pageB.getByRole("button", { name: "Apply change" }).click();
   await expect(pageB.getByText("Applied to your interface")).toBeVisible();
   await expect(pageB.locator('[data-node-type="Calendar"]')).toBeVisible();

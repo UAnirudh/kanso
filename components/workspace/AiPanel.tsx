@@ -3,7 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowUp, Check, Eye, Sparkles, Wand2, X } from "lucide-react";
 import { operationLabel } from "@/lib/interface/templates";
+import type { DocumentChange } from "@/lib/interface/diff";
 import type { AiInfo, AiProposalView } from "./types";
+
+const CHANGE_GLYPH: Record<DocumentChange["tone"], string> = {
+  added: "+",
+  removed: "−",
+  changed: "~",
+};
+
+const CHANGE_TONE: Record<DocumentChange["tone"], string> = {
+  added: "text-emerald-400/80",
+  removed: "text-red-300/80",
+  changed: "text-amber-300/80",
+};
 
 const SUGGESTIONS = [
   "Move my tasks to the left, add a progress chart on the right, and switch to dark mode",
@@ -16,6 +29,7 @@ const SUGGESTIONS = [
 export function AiPanel({
   ai,
   proposal,
+  changes,
   busy,
   statusText,
   error,
@@ -28,6 +42,7 @@ export function AiPanel({
 }: {
   ai: AiInfo;
   proposal: AiProposalView | null;
+  changes: DocumentChange[];
   busy: boolean;
   statusText: string;
   error: { message: string; details?: string[] } | null;
@@ -175,6 +190,35 @@ export function AiPanel({
                 {proposal.summary}
               </p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#82858f]">{proposal.message}</p>
+
+              {changes.length > 0 && (
+                <div className="mt-2.5 border-t border-[#1c1f25] pt-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7f828d]">
+                    What will change
+                  </p>
+                  <ul aria-label="What will change" className="mt-1.5 space-y-1">
+                    {changes.map((change) => (
+                      <li
+                        key={change.id}
+                        className="flex items-start gap-1.5 text-[11px] leading-snug"
+                      >
+                        <span
+                          className={`mt-px w-2 shrink-0 text-center ${CHANGE_TONE[change.tone]}`}
+                          aria-hidden
+                        >
+                          {CHANGE_GLYPH[change.tone]}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="text-[#d5d7de]">{change.title}</span>
+                          {change.detail && (
+                            <span className="text-[#8a8d98]"> · {change.detail}</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <ul className="mt-2.5 space-y-1 border-t border-[#1c1f25] pt-2.5">
                 {proposal.operations.map((operation, index) => (
