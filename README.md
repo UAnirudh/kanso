@@ -69,7 +69,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | Vitest unit suite (engine, planner, validation, accounts, sessions, credential budgets, replayed model path) |
+| `npm test` | Vitest unit suite (engine, planner, validation, accounts, sessions, credential and generation budgets, replayed model path) |
 | `npm run e2e:setup` | One-time browser setup: Chromium plus its system libraries, no root needed |
 | `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
@@ -132,6 +132,10 @@ identity on any device, so the role and the layout follow the person rather than
   network per 15 minutes**, **3 sign-ups per email and 20 per network per 15 minutes**. Attempts are
   counted before the password is checked, and the network key is a SHA-256 hash, so no IP addresses
   are stored.
+- Application generation has its own budget in the same table: **5 new applications per browser
+  identity per 15 minutes**. The sixth attempt answers 429 and writes nothing — no application,
+  records, interface or revision. The bucket is keyed by identity, not network, so a shared office
+  does not exhaust one address's allowance.
 - The per-network budget depends on a proxy that sets `x-forwarded-for` (or `x-real-ip`); requests
   with neither header share one `unknown` bucket.
 

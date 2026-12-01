@@ -492,6 +492,21 @@ live authentication, latency and current output. Those remain `node scripts/ai-p
 with a funded key, and the fixtures must be refreshed from a real response when the provider
 changes shape — they pin our handling, not the provider's behaviour.
 
+**ADR-21 — The free write path has a budget too.**
+Credentials and AI edits were budgeted; application generation was not. `createApplicationAction`
+calls `generateApplication`, which inserts an application, eight seeded tasks, two notes, a base
+definition per page and an `init` revision — into the workspace every teammate shares. Identity is
+a guest cookie, and every guest is an admin (T-010), so a loop from one browser could fill
+everyone's dashboard and grow the database without touching any existing limit.
+`generateApplication` now consumes `rate_limit_events` under `app-create:<userId>`: five creations
+per fifteen minutes per identity, refused with 429 after the role check and before any insert.
+Keying by identity rather than network is deliberate — a shared office would exhaust one address's
+budget, while a cookie loop behind rotating proxies would slip past it; the per-minute AI window is
+keyed the same way for the same reason. A viewer still gets the existing 403 and spends nothing.
+The cost is that someone legitimately comparing a sixth template in a quarter hour waits; because
+applications are shared, the five they already made are still there. Five is well above a person's
+use and well below a script's.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
