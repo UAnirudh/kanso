@@ -94,8 +94,8 @@ export function listAppsForUser(userId: string): AppSummary[] {
   const rows = getDb()
     .prepare(
       `SELECT a.*, w.name AS workspace_name, m.role AS role,
-              (SELECT COUNT(*) FROM app_records r WHERE r.app_id = a.id AND r.kind = 'task') AS task_count,
-              (SELECT COUNT(*) FROM app_records r WHERE r.app_id = a.id AND r.kind = 'task' AND r.status != 'done') AS open_count
+              (SELECT COUNT(*) FROM app_records r WHERE r.app_id = a.id AND r.kind = 'task' AND r.deleted_at IS NULL) AS task_count,
+              (SELECT COUNT(*) FROM app_records r WHERE r.app_id = a.id AND r.kind = 'task' AND r.status != 'done' AND r.deleted_at IS NULL) AS open_count
          FROM apps a
          JOIN workspaces w ON w.id = a.workspace_id
          JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ?

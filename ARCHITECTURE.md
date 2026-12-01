@@ -507,6 +507,22 @@ The cost is that someone legitimately comparing a sixth template in a quarter ho
 applications are shared, the five they already made are still there. Five is well above a person's
 use and well below a script's.
 
+**ADR-22 — A delete is a tombstone with a restore path.**
+Tasks and notes were the only user-visible hard delete. `DELETE FROM app_records` removed the
+only copy in a workspace every guest can edit, so an accidental click was permanent and the
+recovery offered to an operator — a snapshot — also rewinds every teammate. `0005_record_trash`
+adds `deleted_at` and `deleted_by`; a delete becomes an update, and every live read filters
+`deleted_at IS NULL`: the task and note lists, `getRecord`, the dashboard's task/open counts and
+the activity feed. `POST /api/apps/:id/records/:recordId/restore` puts the same row back at its
+old position, and the History drawer lists the trash for editors. Keeping the row rather than
+copying it into an archive table is what preserves position, author and creation time for free,
+and it means `deleted_by` can name the person who removed a teammate's item. The column is
+nullable because an account can disappear while its tombstone must stay restorable.
+Nothing purges the trash yet: retention is a policy decision (how long, who may empty it), and
+the first version deliberately stops at recovery. Deleting an application is still a hard
+cascade; its recovery is the snapshot/export work, not this row-level path. An audit trail for
+member and application changes is a separate slice.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)

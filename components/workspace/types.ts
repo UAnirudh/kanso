@@ -41,6 +41,14 @@ export interface RevisionView {
   operations: unknown[];
 }
 
+export interface TrashedRecordView {
+  id: string;
+  kind: "task" | "note";
+  title: string;
+  deletedAt: string;
+  deletedByName: string | null;
+}
+
 export interface MemberView {
   userId: string;
   name: string;

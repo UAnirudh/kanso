@@ -32,6 +32,7 @@ import type {
   RevisionView,
   TaskDialogState,
   ToastState,
+  TrashedRecordView,
   WorkspaceAppInfo,
   WorkspaceUser,
 } from "./types";
@@ -48,6 +49,7 @@ interface WorkspaceProps {
   initialDocument: InterfaceDocument;
   initialTasks: AppRecord[];
   initialNotes: AppRecord[];
+  initialDeleted: TrashedRecordView[];
   activity: ActivityItem[];
   initialHistory: RevisionView[];
   members: MemberView[];
@@ -90,6 +92,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
   const [document, setDocument] = useState(props.initialDocument);
   const [tasks, setTasks] = useState(props.initialTasks);
   const [notes, setNotes] = useState(props.initialNotes);
+  const [deleted, setDeleted] = useState(props.initialDeleted);
   const [history, setHistory] = useState(props.initialHistory);
   const [activePage, setActivePage] = useState(() => {
     const home = props.pages.find((page) => page.key === props.initialDocument.homePage);
@@ -125,6 +128,10 @@ export function WorkspaceClient(props: WorkspaceProps) {
   useEffect(() => {
     setNotes(props.initialNotes);
   }, [props.initialNotes]);
+
+  useEffect(() => {
+    setDeleted(props.initialDeleted);
+  }, [props.initialDeleted]);
 
   useEffect(() => {
     setHistory(props.initialHistory);
@@ -303,6 +310,28 @@ export function WorkspaceClient(props: WorkspaceProps) {
         return true;
       } catch (error) {
         pushToast(error instanceof Error ? error.message : "Could not delete the note.", "error");
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [appId, pushToast, router],
+  );
+
+  const restoreRecord = useCallback(
+    async (recordId: string) => {
+      setBusy(true);
+      try {
+        await request(`/api/apps/${appId}/records/${recordId}/restore`, { method: "POST" });
+        setDeleted((current) => current.filter((item) => item.id !== recordId));
+        router.refresh();
+        pushToast("Restored", "success");
+        return true;
+      } catch (error) {
+        pushToast(
+          error instanceof Error ? error.message : "Could not restore that item.",
+          "error",
+        );
         return false;
       } finally {
         setBusy(false);
@@ -819,6 +848,8 @@ export function WorkspaceClient(props: WorkspaceProps) {
       <HistoryDrawer
         open={historyOpen}
         history={history}
+        deleted={deleted}
+        showTrash={props.canEdit}
         busy={busy}
         onClose={() => setHistoryOpen(false)}
         onRestore={(revisionId) =>
@@ -828,6 +859,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
         onReset={() =>
           void mutateVersion({ action: "reset" }, "Reset to the generated layout")
         }
+        onRestoreRecord={(recordId) => void restoreRecord(recordId)}
       />
 
       {toast && (

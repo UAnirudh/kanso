@@ -215,7 +215,7 @@ test("application and interface lifecycle controls", async ({ browser }) => {
   await page.getByRole("button", { name: "Generate", exact: true }).click();
   await expect(page).toHaveURL(/\/apps\/app_/, { timeout: 40_000 });
 
-  // Notes are removable, not just append-only.
+  // Notes are removable, and a delete is now a tombstone version history can undo.
   await page.getByPlaceholder("Add a note…").fill("Temporary note");
   await page.getByRole("button", { name: "Save note" }).click();
   await expect(page.getByText("Temporary note").first()).toBeVisible();
@@ -230,6 +230,18 @@ test("application and interface lifecycle controls", async ({ browser }) => {
   // button rather than a form submit, so activate it in-page and then wait for the note to go.
   await confirmNote.evaluate((button) => (button as HTMLButtonElement).click());
   await expect(page.getByText("Temporary note")).toHaveCount(0);
+
+  // The row survives the delete, so the History drawer lists it and can put it back.
+  await page.getByRole("button", { name: /versions?$/ }).first().click();
+  const historyDrawer = page.getByRole("dialog", { name: "Version history" });
+  await expect(historyDrawer).toBeVisible();
+  await expect(historyDrawer.getByText("Recently deleted")).toBeVisible();
+  await historyDrawer.getByRole("button", { name: "Restore note Temporary note" }).click();
+  await expect(
+    historyDrawer.getByRole("button", { name: "Restore note Temporary note" }),
+  ).toHaveCount(0);
+  await historyDrawer.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByText("Temporary note").first()).toBeVisible();
 
   // Reset returns the interface to the layout it was generated with.
   await page.fill("#ai-prompt", "Switch to dark mode");
@@ -329,6 +341,12 @@ test("identity, health and role boundaries are enforced server-side", async ({ b
     data: { kind: "task", title: "Should be rejected" },
   });
   expect(cannotWrite.status()).toBe(403);
+
+  // Restoring is a write too, and the role check precedes the record lookup.
+  const cannotRestore = await secondPage.request.post(
+    `/api/apps/${appId}/records/rec_unknown/restore`,
+  );
+  expect(cannotRestore.status()).toBe(403);
 
   await second.close();
   await context.close();

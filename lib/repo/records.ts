@@ -18,6 +18,8 @@ interface RecordRow {
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+  deleted_at: string | null;
+  deleted_by: string | null;
 }
 
 function mapRecord(row: RecordRow): AppRecord {
@@ -73,18 +75,20 @@ export function listRecords(appId: string, kind?: "task" | "note"): AppRecord[] 
   const rows = kind
     ? (getDb()
         .prepare(
-          "SELECT * FROM app_records WHERE app_id = ? AND kind = ? ORDER BY position, created_at",
+          "SELECT * FROM app_records WHERE app_id = ? AND kind = ? AND deleted_at IS NULL ORDER BY position, created_at",
         )
         .all(appId, kind) as RecordRow[])
     : (getDb()
-        .prepare("SELECT * FROM app_records WHERE app_id = ? ORDER BY position, created_at")
+        .prepare(
+          "SELECT * FROM app_records WHERE app_id = ? AND deleted_at IS NULL ORDER BY position, created_at",
+        )
         .all(appId) as RecordRow[]);
   return rows.map(mapRecord);
 }
 
 export function getRecord(appId: string, recordId: string): AppRecord {
   const row = getDb()
-    .prepare("SELECT * FROM app_records WHERE app_id = ? AND id = ?")
+    .prepare("SELECT * FROM app_records WHERE app_id = ? AND id = ? AND deleted_at IS NULL")
     .get(appId, recordId) as RecordRow | undefined;
   if (!row) throw notFound("That task no longer exists.");
   return mapRecord(row);
@@ -165,11 +169,58 @@ export function updateTask(
   return getRecord(appId, recordId);
 }
 
-export function deleteRecord(appId: string, recordId: string): void {
+/**
+ * Deletion is a tombstone, not a removal: the row keeps its position, author and
+ * content so it can come back, and `deleted_by` records who removed it from the
+ * shared workspace. Every live read filters it out (ADR-22).
+ */
+export function deleteRecord(appId: string, recordId: string, userId: string): void {
+  const now = nowIso();
   const result = getDb()
-    .prepare("DELETE FROM app_records WHERE app_id = ? AND id = ?")
-    .run(appId, recordId);
+    .prepare(
+      `UPDATE app_records
+          SET deleted_at = ?, deleted_by = ?, updated_at = ?
+        WHERE app_id = ? AND id = ? AND deleted_at IS NULL`,
+    )
+    .run(now, userId, now, appId, recordId);
   if (result.changes === 0) throw notFound("That record no longer exists.");
+}
+
+export function restoreRecord(appId: string, recordId: string): AppRecord {
+  const result = getDb()
+    .prepare(
+      `UPDATE app_records
+          SET deleted_at = NULL, deleted_by = NULL, updated_at = ?
+        WHERE app_id = ? AND id = ? AND deleted_at IS NOT NULL`,
+    )
+    .run(nowIso(), appId, recordId);
+  if (result.changes === 0) throw notFound("That item is not in the recently deleted list.");
+  return getRecord(appId, recordId);
+}
+
+export interface TrashedRecord extends AppRecord {
+  deletedAt: string;
+  deletedByName: string | null;
+}
+
+/** Newest first, capped: the trash is a recovery surface, not an archive browser. */
+export function listDeletedRecords(appId: string, limit = 20): TrashedRecord[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT r.*, u.name AS deleted_by_name
+         FROM app_records r
+         LEFT JOIN users u ON u.id = r.deleted_by
+        WHERE r.app_id = ? AND r.deleted_at IS NOT NULL
+        ORDER BY r.deleted_at DESC
+        LIMIT ?`,
+    )
+    .all(appId, limit) as Array<RecordRow & { deleted_by_name: string | null }>;
+
+  return rows.map((row) => ({
+    ...mapRecord(row),
+    deletedAt: row.deleted_at!,
+    deletedByName: row.deleted_by_name,
+  }));
 }
 
 export function createNote(input: {
@@ -215,7 +266,7 @@ export function listActivity(appId: string, limit = 8): ActivityItem[] {
               r.updated_at AS updatedAt, r.completed_at AS completedAt, u.name AS actorName
          FROM app_records r
          JOIN users u ON u.id = r.created_by
-        WHERE r.app_id = ? AND r.kind = 'task'
+        WHERE r.app_id = ? AND r.kind = 'task' AND r.deleted_at IS NULL
         ORDER BY r.updated_at DESC
         LIMIT ?`,
     )

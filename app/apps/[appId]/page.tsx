@@ -6,7 +6,7 @@ import { providerInfo } from "@/lib/ai/provider";
 import { requireGuest, type Guest } from "@/lib/identity";
 import { HttpError } from "@/lib/errors";
 import { requireAppAccess } from "@/lib/repo/apps";
-import { listActivity, listRecords } from "@/lib/repo/records";
+import { listActivity, listDeletedRecords, listRecords } from "@/lib/repo/records";
 import { listMembers } from "@/lib/repo/workspaces";
 import { interfaceHistory, loadInterface } from "@/lib/interface/service";
 
@@ -45,6 +45,8 @@ async function WorkspaceScreen({ access, guest }: { access: AppAccess; guest: Gu
   const { document, pages } = loadInterface(access, guest.id);
   const tasks = listRecords(access.app.id, "task");
   const notes = listRecords(access.app.id, "note");
+  // Only editors can restore, so a viewer's page does not carry the trash at all.
+  const deleted = access.canEdit ? listDeletedRecords(access.app.id) : [];
   const activity = listActivity(access.app.id, 12);
   const history = interfaceHistory(access, guest.id).slice(0, 30);
   const members = listMembers(access.workspace.id);
@@ -66,6 +68,7 @@ async function WorkspaceScreen({ access, guest }: { access: AppAccess; guest: Gu
       initialDocument={document}
       initialTasks={tasks}
       initialNotes={notes}
+      initialDeleted={deleted}
       activity={activity}
       initialHistory={history}
       members={members}
