@@ -51,6 +51,8 @@ Rules
 
 | T-033 | A hard load of `/apps/[appId]` stays on "Loading your interface…" in any document Chromium reports as `hidden` — a background tab, an occluded window, the editor's preview panel — with the complete interface already in the response, so T-001's "not reproducible" conclusion was wrong. **Resolved 2026-12-01:** React streamed the workspace through a `Suspense` boundary and revealed it from `$RC`, whose reveal is scheduled with `requestAnimationFrame`, which a hidden document never gets. The page now renders its synchronous reads into the document with no boundary, and `e2e/deep-link.spec.ts` hard loads the route by URL, with JavaScript off, and as raw HTML. | codebuff | `agent/deep-link-raf` | review | `agents/log/2026-12-01-deep-link-raf.md` |
 
+| T-034 | `/apps/<unknown>` answers `404` with an empty document body: the 404 copy ("This application isn't available") exists only in the RSC payload, so with JavaScript off — or in a document Chromium reports as hidden, the condition T-033 fixed for the workspace — the page is blank, while unmatched routes like `/nope` render their copy into the HTML. Found while auditing boundaries for T-033. Decide whether the copy belongs in the document, then cover it with a JavaScript-off 404 load in `e2e/deep-link.spec.ts`. | codebuff | — | todo | `agents/log/2026-12-01-boundary-audit.md` |
+
 ## Backlog (not yet scoped)
 
 - Postgres migration + hosted deployment (ADR-1 exit path: `jsonb` documents, `?` → `$1`, diffs
