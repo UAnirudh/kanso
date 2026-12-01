@@ -37,7 +37,7 @@ the documented restore procedure, and a per-app JSON export.
 - `README.md` — backup command in the scripts table; a "Backup, restore and export" section with the
   restore steps (stop the server, verify, keep the old file, drop stale `-wal`/`-shm`); the data note
   and the limitations bullet now say what exists instead of "no managed backups yet".
-- `ARCHITECTURE.md` — ADR-22: why `VACUUM INTO` rather than a copy, why the copy is verified by
+- `ARCHITECTURE.md` — ADR-23: why `VACUUM INTO` rather than a copy, why the copy is verified by
   reopening it, why export authorization lives in the service, and what neither mechanism does.
 - `AGENTS.md` §3/§5 — the backup command and `lib/services/export.ts`.
 - `.gitignore` — `backups`.

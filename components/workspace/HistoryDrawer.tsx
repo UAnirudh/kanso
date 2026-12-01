@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { History, RotateCcw, Sparkles, Undo2, X } from "lucide-react";
+import { History, RotateCcw, Sparkles, Trash2, Undo2, X } from "lucide-react";
 import { relativeTime } from "@/lib/format";
-import type { RevisionView } from "./types";
+import type { RevisionView, TrashedRecordView } from "./types";
 
 const KIND_LABEL: Record<string, string> = {
   init: "Starting point",
@@ -24,19 +24,25 @@ const KIND_TONE: Record<string, string> = {
 export function HistoryDrawer({
   open,
   history,
+  deleted,
+  showTrash,
   busy,
   onClose,
   onRestore,
   onUndo,
   onReset,
+  onRestoreRecord,
 }: {
   open: boolean;
   history: RevisionView[];
+  deleted: TrashedRecordView[];
+  showTrash: boolean;
   busy: boolean;
   onClose: () => void;
   onRestore: (revisionId: string) => void;
   onUndo: () => void;
   onReset: () => void;
+  onRestoreRecord: (recordId: string) => void;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -111,7 +117,8 @@ export function HistoryDrawer({
           </p>
         </div>
 
-        <ol className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+          <ol>
           {history.length === 0 && (
             <li className="px-1 py-6 text-center text-[12px] text-[#7f828d]">
               No versions recorded yet.
@@ -155,7 +162,58 @@ export function HistoryDrawer({
               </div>
             </li>
           ))}
-        </ol>
+          </ol>
+
+          {showTrash && (
+            <section aria-labelledby="deleted-heading" className="mt-3 border-t border-[#1c1f25] pt-3">
+              <h3
+                id="deleted-heading"
+                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#82858f]"
+              >
+                <Trash2 size={11} aria-hidden />
+                Recently deleted
+              </h3>
+              {deleted.length === 0 ? (
+                <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#7f828d]">
+                  Nothing deleted. Removing a task or note keeps it here.
+                </p>
+              ) : (
+              <ul className="mt-1.5">
+                {deleted.map((record) => (
+                  <li
+                    key={record.id}
+                    className="flex items-start justify-between gap-2 border-b border-[#12151a] py-2 last:border-b-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[12px] leading-snug text-[#d5d7de]">
+                        {record.title}
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-[#7f828d]">
+                        {record.kind === "task" ? "Task" : "Note"} · deleted{" "}
+                        {relativeTime(record.deletedAt)}
+                        {record.deletedByName ? ` by ${record.deletedByName}` : ""}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm tap-target shrink-0"
+                      onClick={() => onRestoreRecord(record.id)}
+                      disabled={busy}
+                      aria-label={`Restore ${record.kind} ${record.title}`}
+                    >
+                      <Undo2 size={11} aria-hidden />
+                      Restore
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              )}
+              <p className="mt-2 text-[10.5px] leading-relaxed text-[#7f828d]">
+                Restoring puts the item back where it was. Nothing is purged automatically yet.
+              </p>
+            </section>
+          )}
+        </div>
       </aside>
     </div>
   );

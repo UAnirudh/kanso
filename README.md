@@ -153,6 +153,16 @@ nobody able to manage it, and a stale guest can still be retired from the roster
 manage members and settings · `member` edits tasks and notes · `viewer` reads only. **Interface customization is available to every role** and is always scoped to the person
 doing it — a viewer can rearrange their view but cannot write data, and cannot affect anyone else.
 
+## Recovery
+
+Deleting a task or note no longer removes the row: it records `deleted_at` and `deleted_by`, and
+the live task list, dashboard counts and activity feed filter it out. **Recently deleted** in the
+version-history drawer restores the same row at its original position, for any editor — so a
+teammate can undo an accidental delete after a reload, not just in the tab that made it. A
+deleted person's name disappears from the line, but the row stays restorable. Nothing is purged
+automatically yet; deleting a whole application is still a hard cascade, and its recovery is the
+snapshot/export path (T-009).
+
 ## Metrics
 
 `/metrics` is a read-only page for AI spend and proposal quality, linked from the dashboard.

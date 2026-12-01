@@ -33,7 +33,7 @@ export async function DELETE(
     const { appId, recordId } = await params;
     const access = requireAppAccess(appId, guest.id);
     if (!access.canEdit) throw forbidden("Your role is view-only.");
-    deleteRecord(access.app.id, recordId);
+    deleteRecord(access.app.id, recordId, guest.id);
     return json({ ok: true });
   });
 }
