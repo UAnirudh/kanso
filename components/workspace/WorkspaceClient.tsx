@@ -26,6 +26,7 @@ import { HistoryDrawer } from "./HistoryDrawer";
 import { ComponentSettingsDialog, MembersDialog, TaskDialog } from "./dialogs";
 import type {
   AiInfo,
+  AuditEventView,
   AiProposalView,
   MemberView,
   NodeSettingsRequest,
@@ -50,6 +51,7 @@ interface WorkspaceProps {
   initialTasks: AppRecord[];
   initialNotes: AppRecord[];
   initialDeleted: TrashedRecordView[];
+  initialAudit: AuditEventView[];
   activity: ActivityItem[];
   initialHistory: RevisionView[];
   members: MemberView[];
@@ -93,6 +95,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
   const [tasks, setTasks] = useState(props.initialTasks);
   const [notes, setNotes] = useState(props.initialNotes);
   const [deleted, setDeleted] = useState(props.initialDeleted);
+  const [audit, setAudit] = useState(props.initialAudit);
   const [history, setHistory] = useState(props.initialHistory);
   const [activePage, setActivePage] = useState(() => {
     const home = props.pages.find((page) => page.key === props.initialDocument.homePage);
@@ -132,6 +135,10 @@ export function WorkspaceClient(props: WorkspaceProps) {
   useEffect(() => {
     setDeleted(props.initialDeleted);
   }, [props.initialDeleted]);
+
+  useEffect(() => {
+    setAudit(props.initialAudit);
+  }, [props.initialAudit]);
 
   useEffect(() => {
     setHistory(props.initialHistory);
@@ -838,6 +845,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
       <MembersDialog
         open={membersOpen}
         members={props.members}
+        audit={audit}
         canManage={props.canManage}
         busy={busy}
         onClose={() => setMembersOpen(false)}

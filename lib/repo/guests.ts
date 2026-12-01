@@ -12,6 +12,14 @@ export function guestName(deviceId: string): string {
   return `Guest ${deviceId.slice(0, 4).toUpperCase()}`;
 }
 
+/** The name to snapshot into an audit event; a removed guest keeps the row it wrote. */
+export function getUserName(userId: string): string | null {
+  const row = getDb()
+    .prepare("SELECT name FROM users WHERE id = ?")
+    .get(userId) as { name: string } | undefined;
+  return row?.name ?? null;
+}
+
 function findByDevice(deviceId: string): Guest | null {
   const row = getDb()
     .prepare("SELECT id, name FROM users WHERE device_id = ?")
