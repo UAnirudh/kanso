@@ -300,6 +300,8 @@ test("identity, health and role boundaries are enforced server-side", async ({ b
   // A request without the device cookie never gets an invented identity.
   const anonymous = await context.request.get("/api/apps/app_unknown/records");
   expect(anonymous.status()).toBe(401);
+  const anonymousExport = await context.request.get("/api/apps/app_unknown/export");
+  expect(anonymousExport.status()).toBe(401);
 
   // The health endpoint used by Docker and Render answers from the real database.
   const health = await context.request.get("/api/health");
@@ -350,6 +352,22 @@ test("identity, health and role boundaries are enforced server-side", async ({ b
     data: { kind: "task", title: "Should be rejected" },
   });
   expect(cannotWrite.status()).toBe(403);
+
+  // Export is a read, so a demoted viewer still takes their own view of the app —
+  // as a named download, carrying the viewer's role and none of the app's write paths.
+  const exported = await secondPage.request.get(`/api/apps/${appId}/export`);
+  expect(exported.status()).toBe(200);
+  expect(exported.headers()["content-disposition"]).toMatch(/^attachment; filename="kanso-.+\.json"$/);
+  const exportedBody = (await exported.json()) as {
+    format: string;
+    role: string;
+    records: unknown[];
+    interface: { pages: Record<string, unknown> };
+  };
+  expect(exportedBody.format).toBe("kanso.export.v1");
+  expect(exportedBody.role).toBe("viewer");
+  expect(exportedBody.records.length).toBeGreaterThan(0);
+  expect(Object.keys(exportedBody.interface.pages).length).toBeGreaterThan(0);
 
   // Restoring is a write too, and the role check precedes the record lookup.
   const cannotRestore = await secondPage.request.post(

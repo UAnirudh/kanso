@@ -49,6 +49,7 @@ npx playwright install chromium  # once per machine, before test:e2e
 
 npm run build && npm start       # production build + server
 npm run db:reset                 # delete the local DB (schema rebuilds on next request)
+node scripts/backup.mjs [dir]    # verified snapshot of the DB via VACUUM INTO (default backups/)
 node scripts/shots.mjs           # screenshot the running app into screenshots/ for visual QA
 ```
 
@@ -117,6 +118,7 @@ lib/interface/              types, catalog, operations, engine (apply/normalize/
 lib/ai/                     provider (Groq adapter), prompt, local-planner (labelled fallback), pipeline
 lib/repo/                   all SQL access: users, workspaces, apps, records, ai
 lib/services/generation.ts  constrained template generation
+lib/services/export.ts      per-app JSON export (kanso.export.v1), authorization included
 lib/db.ts                   connection, pragmas, migration runner
 lib/api.ts · lib/errors.ts  response envelope, HttpError, same-origin guard
 lib/identity.ts             guest/device identity (httpOnly cookie, no sign-in)
