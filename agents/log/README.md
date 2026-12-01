@@ -91,4 +91,5 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-29 | [Calendar chips truncate with an ellipsis](2026-11-29-calendar-chips.md) | T-026 |
 | 2026-11-30 | [PROTECTION_TOKEN: CI now verifies all four protection settings](2026-11-30-protection-token.md) | T-031 |
 | 2026-12-01 | [Visual gate: an absolute pixel budget, and a pinned guest](2026-12-01-visual-tolerance.md) | T-032 |
+| 2026-12-01 | [Model path: replay recorded Groq transcripts in CI](2026-12-01-model-path-fixture.md) | T-004 |
 | 2026-12-01 | [Deep link: the workspace is in the document, not behind a streamed boundary](2026-12-01-deep-link-raf.md) | T-033 |

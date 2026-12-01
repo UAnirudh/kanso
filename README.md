@@ -69,7 +69,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
-| `npm test` | Vitest unit suite (engine, planner, validation, accounts, sessions, credential budgets) |
+| `npm test` | Vitest unit suite (engine, planner, validation, accounts, sessions, credential budgets, replayed model path) |
 | `npm run e2e:setup` | One-time browser setup: Chromium plus its system libraries, no root needed |
 | `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
@@ -176,6 +176,12 @@ npm test
 npm run e2e:setup             # once: Chromium + its system libraries
 npm run test:e2e
 ```
+
+The Vitest suite includes `tests/model-path.test.ts`: it starts a local OpenAI-compatible server,
+points `GROQ_BASE_URL` at it and replays recorded chat-completion bodies from `tests/fixtures/ai/`,
+so the model adapter, its one repair attempt and the apply path run deterministically without a
+key. A recording says nothing about Groq's live latency or current output;
+`node scripts/ai-provider-check.mjs` remains the key-backed check.
 
 `e2e:setup` is idempotent and reports what it installed. It refuses to run on Node 25+ with an
 explanation rather than failing later inside the native SQLite build.

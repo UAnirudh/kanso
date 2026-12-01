@@ -1,0 +1,25 @@
+{
+  "fixture": "invalid-envelope",
+  "notes": "Valid JSON that fails operationsEnvelopeSchema because it carries no operations. This is the repair path: the adapter must feed the validation error back once, then use the repaired reply.",
+  "status": 200,
+  "body": {
+    "id": "chatcmpl_fixture_invalid",
+    "object": "chat.completion",
+    "model": "qwen/qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"summary\":\"Adding a calendar\",\"message\":\"I will add a calendar to your page.\",\"operations\":[]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 962,
+      "completion_tokens": 18,
+      "total_tokens": 980
+    }
+  }
+}
