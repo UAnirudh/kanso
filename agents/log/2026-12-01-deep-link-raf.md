@@ -2,7 +2,7 @@
 
 - Date: 2026-12-01
 - Agent: Codebuff (Buffy)
-- Task: T-032
+- Task: T-033
 - Branch: `agent/deep-link-raf` (pull request)
 
 ## Goal

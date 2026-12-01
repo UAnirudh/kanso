@@ -9,9 +9,14 @@ export default defineConfig({
   timeout: 120_000,
   expect: {
     timeout: 20_000,
-    // ADR-17: a screenshot is a picture of a font rasterizer, so a few stray
-    // pixels are tolerated; a moved or resized element is far above this.
-    toHaveScreenshot: { maxDiffPixelRatio: 0.002 },
+    // ADR-19: the budget is an absolute count, not a share. ADR-17 allowed
+    // 0.2 % of a 1440×900 page, which is 2,592 pixels — more than the 2,234 the
+    // whole personal calendar moved when its chips gained an ellipsis, and nine
+    // times the project calendar's 277, so a text change could land green. 32
+    // pixels absorbs a stray antialiased edge and nothing wider than one glyph
+    // cluster; an unchanged page now renders to exactly 0 (the random guest
+    // name in the activity feed is pinned in `e2e/visual.spec.ts`).
+    toHaveScreenshot: { maxDiffPixels: 32 },
   },
   fullyParallel: false,
   workers: 1,
