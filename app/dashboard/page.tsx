@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, ChartColumn, LayoutGrid, Sparkles } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { AppCardActions, NewAppForm, NewWorkspaceForm } from "@/components/dashboard/Forms";
+import {
+  AppCardActions,
+  NewAppForm,
+  NewWorkspaceForm,
+  RestoreExport,
+} from "@/components/dashboard/Forms";
 import { providerInfo } from "@/lib/ai/provider";
 import { signOutAction } from "@/app/actions";
 import { requireGuest } from "@/lib/identity";
@@ -13,6 +18,9 @@ export default async function DashboardPage() {
   const guest = await requireGuest();
   const workspaces = listWorkspacesForUser(guest.id);
   const apps = listAppsForUser(guest.id);
+  // A viewer can export their own view but cannot import (the route refuses it),
+  // so the restore control is only offered where it can succeed.
+  const canRestore = workspaces.some((workspace) => workspace.role !== "viewer");
   const provider = providerInfo();
   const firstName = guest.name.split(/\s+/)[0] ?? guest.name;
 
@@ -88,13 +96,14 @@ export default async function DashboardPage() {
                 : "No account needed: this browser holds a private guest identity. Create an account to carry your interface and role to other devices."}
             </p>
 
-            <div className="mt-7 flex items-center justify-between">
+            <div className="mt-7 flex items-center justify-between gap-3">
               <h2 className="text-[13px] font-semibold text-[#c8cad2]">
                 Your applications{" "}
                 <span className="ml-1 rounded-full border border-[#262a32] px-1.5 py-0.5 text-[10px] text-[#82858f]">
                   {apps.length}
                 </span>
               </h2>
+              <RestoreExport canRestore={canRestore} />
             </div>
 
             {apps.length === 0 ? (

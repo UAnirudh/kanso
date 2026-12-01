@@ -598,9 +598,11 @@ Import spends the `app-create:<user>` budget generation spends (T-033): both ins
 application into the shared workspace, and a second uncapped path would defeat the first. A viewer
 is refused before the file is parsed, and the target is the caller's membership — the
 `workspaceId` stored in the file is ignored.
-What it does not do: it cannot bring back an application deleted after the export was taken, it
-carries revision summaries rather than revision documents (that is what the format stores), and
-it has no UI — the route and the README example are the surface, symmetric with export.
+What it does not do: it cannot bring back an application deleted after the export was taken, and it
+carries revision summaries rather than revision documents (that is what the format stores). Both
+halves have a dashboard surface — an Export link on every application card, a viewer's included, and
+a Restore from file control beside the list — so a member without a terminal can take and restore
+one.
 
 ## 10. Request flows (concrete)
 

@@ -36,6 +36,14 @@ back. The format had a writer and no reader.
   the admin gets `201`, and the restored app is a different application with the same record count.
 - `README.md` — "Restoring an application from an export" with the `jq` + `curl` example and what
   the file does and does not carry.
+- `components/dashboard/Forms.tsx` — `RestoreExport` (a labelled file input that posts the download
+  and pushes to the new app, with its error in the row) and an Export link on every application
+  card, returned for viewers too: they cannot import, but their own read-only view is exportable.
+- `app/dashboard/page.tsx` — renders the control beside *Your applications* only when a workspace
+  the viewer belongs to allows edits.
+- `e2e/recovery.spec.ts` — new: generate, download through the card's Export link, upload the same
+  file through Restore from file, land on a different application that renders the board and the
+  seeded task; and a non-JSON file is refused by the client without a request.
 - `ARCHITECTURE.md` — ADR-26 records why a restore creates rather than merges, why the file is
   untrusted, and why import spends the generation budget. ADR-24 is left untouched; its "there is
   no import" sentence is now history rather than a current claim. The insertion also split the
@@ -55,11 +63,10 @@ back. The format had a writer and no reader.
   admin 201, different app id) run in the pull request's `playwright acceptance` job.
 - No HTTP call was made against a running server; the service is covered by unit tests and the route
   by typecheck plus the e2e spec in CI.
-- No UI: import is a route and a README recipe, symmetric with export. A "Restore from file" control
-  in the workspace menu is not built.
+- The dashboard surface was not looked at in a browser on this machine; `e2e/recovery.spec.ts`
+  drives the download, the upload and the restored application in CI, and the `/dashboard` axe scan
+  covers the control's accessible name.
 
 ## Next action
-Merge the pull request, then decide whether import deserves the UI export never got: a file input in
-the workspace menu that posts the JSON and reopens the restored app. A second candidate from the
-same area: the export is also only reachable with `curl`, so both halves are invisible to a
-non-technical member.
+Merge the pull request. Next candidates: a retention window for the trash (ADR-22 left it open on
+purpose) and optimistic concurrency on task edits, which are last-write-wins today.

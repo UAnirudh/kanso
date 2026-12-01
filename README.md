@@ -323,8 +323,8 @@ copy the files off the host. `backups/` is git-ignored.
 5. Start the app. It applies any migrations the snapshot predates; rows newer than the snapshot are
    gone — that is what restoring means.
 
-To get one application's data out as JSON instead, use the export route, which needs the caller's
-identity cookie like every other API route:
+To get one application's data out as JSON instead, click **Export** on its card on the dashboard,
+or use the export route, which needs the caller's identity cookie like every other API route:
 
 ```bash
 curl -b 'kanso_device=<id>' http://localhost:3000/api/apps/<appId>/export > app.json
@@ -352,6 +352,11 @@ It answers `201` with the new application's id, its page keys, the number of rec
 repairs the interface needed. A viewer gets `403`, a malformed or oversized file `400` (six pages
 and 500 records at most), and a restore spends the same five-applications-per-fifteen-minutes
 budget as generating one.
+
+The dashboard exposes the same pair without a terminal: **Export** on an application card downloads
+the file (a viewer gets their own read-only view) and **Restore from file**, beside *Your
+applications*, posts the download back and opens the restored app. The recipe below is the scripted
+path, not the only one.
 
 Serverless platforms such as Vercel are still not suitable as-is: `better-sqlite3` needs a local
 writable file. Moving to Postgres first is the path (see ADR-1 — queries are confined to
