@@ -1,7 +1,8 @@
 import { nowDate } from "../clock";
 import { getDb, newId, nowIso } from "../db";
-import { badRequest, forbidden, notFound } from "../errors";
+import { badRequest, forbidden, HttpError, notFound } from "../errors";
 import { insertApp, requireAppAccess, updateApp, type App, type AppAccess } from "../repo/apps";
+import { consumeRateLimit } from "../repo/rate-limit";
 import { getMembership, type Role } from "../repo/workspaces";
 import { buildDocumentFromTemplate, selectTemplate } from "../interface/templates";
 import { writeBaseDefinition, createUserInterface } from "../interface/store";
@@ -16,6 +17,37 @@ export interface GenerationResult {
 
 function nodeIdFactory(): () => string {
   return () => `cmp_${globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
+}
+
+/**
+ * Generation is the one expensive action with no natural ceiling.
+ *
+ * Every call inserts an application, eight seeded tasks, two notes, the base
+ * definitions and an `init` revision into the workspace everyone shares, and the
+ * caller is a guest cookie by default (T-010). The credential and AI budgets
+ * cannot see it, so a loop could fill every teammate's dashboard. Five in a
+ * quarter of an hour is generous for someone comparing a few templates and far
+ * below what a script needs; the bucket is keyed by the identity that will own
+ * the rows, not by network, because one office can share an address.
+ */
+const APP_CREATE_LIMIT = 5;
+const APP_CREATE_WINDOW_MS = 15 * 60 * 1000;
+
+function assertCanCreateApplication(userId: string): void {
+  if (
+    !consumeRateLimit(
+      `app-create:${userId}`,
+      APP_CREATE_LIMIT,
+      APP_CREATE_WINDOW_MS,
+    )
+  ) {
+    throw new HttpError(
+      429,
+      `You have created ${APP_CREATE_LIMIT} applications in the last ${
+        APP_CREATE_WINDOW_MS / 60_000
+      } minutes. Wait a few minutes — applications are shared with everyone in the workspace.`,
+    );
+  }
 }
 
 function relativeDate(offsetDays: number): string {
@@ -97,6 +129,10 @@ export function generateApplication(input: {
   if (role === "viewer") {
     throw forbidden("Viewers cannot create applications. Ask an admin for edit access.");
   }
+
+  // After the role check, before any insert: a refusal must leave no app, record,
+  // interface or revision behind, and a viewer's 403 must not spend the budget.
+  assertCanCreateApplication(input.userId);
 
   const template = selectTemplate(input.prompt);
   const appName =

@@ -2,7 +2,7 @@
 
 - Date: 2026-12-01
 - Agent: Codebuff (Buffy)
-- Task: T-033 (follow-up), T-034 (found)
+- Task: T-035 (follow-up), T-036 (found)
 - Branch: `agent/deep-link-raf`
 
 ## Goal
@@ -31,7 +31,7 @@ Source: no `<Suspense>` outside documentation, no `loading.tsx` anywhere, no `ne
 `React.lazy`. The only `.skeleton` markup left is `AiPanel`'s pending state, which is client state
 after an interaction and never part of a hard load.
 
-## Finding — T-034, filed rather than fixed here
+## Finding — T-036, filed rather than fixed here
 
 `/apps/<unknown>`, the `404` that comes from `notFound()` after the page's awaits, ships an **empty**
 shell: `<div hidden><!--$?--><template id="B:0"></template><!--/$--></div>` plus an empty
@@ -43,7 +43,7 @@ So a missing app shows nothing at all until a script runs. That is the same "the
 script to exist" shape, but a different cause: Next's not-found handling for a `notFound()` thrown
 inside a streamed dynamic segment, not a `<Suspense>` fallback of ours. No pending UI is stranded
 there (there is no fallback markup, the boundary is empty), and it is not the deep-link bug, so it is
-T-034 rather than part of this change (AGENTS.md §9.3).
+T-036 rather than part of this change (AGENTS.md §9.3).
 
 ## Verified
 
@@ -61,7 +61,7 @@ T-034 rather than part of this change (AGENTS.md §9.3).
 
 ## Next step
 
-T-034: get the 404 copy into the document (or confirm this is a fixed Next limitation worth
+T-036: get the 404 copy into the document (or confirm this is a fixed Next limitation worth
 documenting), then add a JavaScript-off 404 load to `e2e/deep-link.spec.ts`.
 
 ## Open questions
