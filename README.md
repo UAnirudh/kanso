@@ -96,7 +96,9 @@ automatically. Set `KANSO_E2E_DEPS` to put the prefix somewhere else.
    repairs older documents, enforces limits and packs layouts without overlap.
 5. **AI** — `lib/ai/prompt.ts` builds the context; `lib/ai/provider.ts` calls Groq with timeouts and
    bounded retries; `lib/ai/pipeline.ts` validates, repairs once, stores a proposal and only
-   applies after an explicit user action, with a stale-base check.
+   applies after an explicit user action, with a stale-base check. The preview also diffs the
+   current document against the proposal, so added, removed, renamed, moved and restyled
+   components are listed before Apply.
 6. **Storage** — one document per `(app, user)` plus append-only revisions; undo and restore are
    new revisions, so recovery is itself recoverable.
 
