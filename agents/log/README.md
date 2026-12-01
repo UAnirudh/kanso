@@ -93,3 +93,5 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-01 | [Visual gate: an absolute pixel budget, and a pinned guest](2026-12-01-visual-tolerance.md) | T-032 |
 | 2026-12-01 | [Model path: replay recorded Groq transcripts in CI](2026-12-01-model-path-fixture.md) | T-004 |
 | 2026-12-01 | [App generation gets a per-guest budget](2026-12-01-generation-limit.md) | T-033 |
+| 2026-12-01 | [Deep link: the workspace is in the document, not behind a streamed boundary](2026-12-01-deep-link-raf.md) | T-035 |
+| 2026-12-01 | [Boundary audit: no other UI is revealed from a script](2026-12-01-boundary-audit.md) | T-035 |
