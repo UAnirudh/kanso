@@ -90,3 +90,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-11-29 | [Accessibility gate: overlays and the phone layout](2026-11-29-a11y-states.md) | T-030 |
 | 2026-11-29 | [Calendar chips truncate with an ellipsis](2026-11-29-calendar-chips.md) | T-026 |
 | 2026-11-30 | [PROTECTION_TOKEN: CI now verifies all four protection settings](2026-11-30-protection-token.md) | T-031 |
+| 2026-12-01 | [Visual gate: an absolute pixel budget, and a pinned guest](2026-12-01-visual-tolerance.md) | T-032 |

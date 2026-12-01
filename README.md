@@ -194,7 +194,9 @@ baselines are rendered by the same `mcr.microsoft.com/playwright:v1.65.1-noble` 
 job uses, so the spec skips on other platforms. Regenerate them inside that image with
 `npx playwright test e2e/visual.spec.ts --update-snapshots`. The suite pins the server and browser
 clock to one instant (ADR-17), so generated due dates and the calendar month cannot move a
-baseline. `e2e/accessibility-states.spec.ts` audits the dialogs, the assistant's pending preview,
+baseline. A page may differ by at most 32 pixels, and the visual spec pins the guest identity so
+the activity feed's names are compared rather than drifting between runs (ADR-19).
+`e2e/accessibility-states.spec.ts` audits the dialogs, the assistant's pending preview,
 and the phone canvas, navigation sheet and assistant at the same threshold (ADR-18).
 
 ## Deployment
