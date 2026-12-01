@@ -99,4 +99,5 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-01 | [Administration leaves a trail, not just a result](2026-12-01-audit-trail.md) | T-037 |
 | 2026-12-01 | [Show what a proposal changes before Apply](2026-12-01-interface-diff.md) | T-038 |
 | 2026-12-01 | [Recovery: a verified snapshot, a documented restore, and a JSON export](2026-12-01-backup-export.md) | T-009 |
+| 2026-12-01 | [Version history explains itself](2026-12-01-revision-diff.md) | T-039 |
 | 2026-12-01 | [The missing-app 404 is in the document, not only in the payload](2026-12-01-missing-app-404.md) | T-036 |

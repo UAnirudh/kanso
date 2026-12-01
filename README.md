@@ -163,7 +163,9 @@ version-history drawer restores the same row at its original position, for any e
 teammate can undo an accidental delete after a reload, not just in the tab that made it. A
 deleted person's name disappears from the line, but the row stays restorable. Nothing is purged
 automatically yet; deleting a whole application is still a hard cascade, and its recovery is the
-snapshot/export path (T-009).
+snapshot/export path (T-009). The version list now explains itself too: each entry expands to
+its component-level delta against the version before it, using the same diff as the assistant
+preview, so a restore is chosen from what it changed rather than its label alone.
 
 ## Administration history
 
