@@ -162,6 +162,9 @@ beforeAll(async () => {
 beforeEach(() => {
   replies.length = 0;
   requests.length = 0;
+  // Every case builds a fresh app, and generation is budgeted per user (T-033);
+  // without this reset the five-case file would sit exactly on the limit.
+  db.getDb().prepare("DELETE FROM rate_limit_events").run();
 });
 
 afterEach(() => {
