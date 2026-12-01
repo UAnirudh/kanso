@@ -3,7 +3,8 @@ import { readJson, withApi, json, assertSameOrigin } from "@/lib/api";
 import { requireApiGuest } from "@/lib/identity";
 import { forbidden } from "@/lib/errors";
 import { requireAppAccess } from "@/lib/repo/apps";
-import { listMembers, removeMember, updateMemberRole } from "@/lib/repo/workspaces";
+import { listMembers } from "@/lib/repo/workspaces";
+import { changeMemberRole, removeWorkspaceMember } from "@/lib/services/members";
 
 const roleSchema = z.enum(["owner", "admin", "member", "viewer"]);
 
@@ -38,7 +39,7 @@ export async function PATCH(
     if (!access.canManage) throw forbidden("Only workspace admins can change roles.");
 
     const body = await readJson(request, patchSchema);
-    updateMemberRole(access.workspace.id, body.userId, body.role);
+    changeMemberRole({ appId, actorId: guest.id, userId: body.userId, role: body.role });
     return json({ ok: true });
   });
 }
@@ -55,7 +56,7 @@ export async function DELETE(
     if (!access.canManage) throw forbidden("Only workspace admins can remove members.");
 
     const body = await readJson(request, deleteSchema);
-    removeMember(access.workspace.id, body.userId);
+    removeWorkspaceMember({ appId, actorId: guest.id, userId: body.userId });
     return json({ ok: true });
   });
 }

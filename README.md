@@ -163,6 +163,14 @@ deleted person's name disappears from the line, but the row stays restorable. No
 automatically yet; deleting a whole application is still a hard cascade, and its recovery is the
 snapshot/export path (T-009).
 
+## Administration history
+
+Renaming or deleting an application, changing a role and removing a member are recorded in
+`audit_events` and shown to admins as **Recent admin changes** in the Members dialog. The same
+trail is available at `GET /api/apps/:id/audit`; members and viewers get 403. Events are
+append-only and keep a snapshot of the actor and target names, so they survive the application or
+membership they describe.
+
 ## Metrics
 
 `/metrics` is a read-only page for AI spend and proposal quality, linked from the dashboard.

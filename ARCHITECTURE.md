@@ -523,7 +523,20 @@ the first version deliberately stops at recovery. Deleting an application is sti
 cascade; its recovery is the snapshot/export work, not this row-level path. An audit trail for
 member and application changes is a separate slice.
 
-**ADR-23 — Recovery is a verified database copy plus a versioned JSON export.**
+**ADR-23 — Administration history is an append-only log with no foreign keys.**
+Renaming or deleting an application, changing a role and removing a member all change what every
+guest sees, and until now none of them left a record. `0006_audit_events` stores the actor (id and
+name), the action, the target (id and a name snapshot), a short detail and a timestamp. Names are
+snapshotted and the table has no foreign keys: an event must outlive the application it deletes and
+the member it removes, while any FK would either cascade the evidence away or block the delete it
+records. The audit insert runs in the same transaction as the change, in `renameApplication`,
+`deleteApplication` and the member services, so every caller is covered and a failed insert rolls
+the change back. Only admins read the trail — "Recent admin changes" in the Members dialog and
+`GET /api/apps/:id/audit`, which answers 403 to members and viewers because removal history names
+people. Retention, export and a purge policy are deliberately not decided here; reads are bounded
+(20 events in the dialog, 25 through the API) while the table grows.
+
+**ADR-24 — Recovery is a verified database copy plus a versioned JSON export.**
 The disk survives deploys but is not a backup, and nothing could be taken out of the app in a
 readable form. Two mechanisms, because they answer different failures. `scripts/backup.mjs` copies
 the whole database with `VACUUM INTO`, which is the only copy that is consistent while the server
@@ -542,8 +555,7 @@ single-record case is a tombstone with its own restore route (ADR-22), and this 
 tombstone cannot — a lost volume, a corrupted file, a database that has to be moved.
 What neither mechanism does: nothing schedules the snapshot or moves it off the host, there is no
 import (restoring is stopping the server and putting the file back), and an export recovers what
-existed when it ran, not what was purged or never written.
-## 10. Request flows (concrete)
+existed when it ran, not what was purged or never written.## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
 → `claimAccount` writes credentials onto the current guest row and clears `device_id`, or
