@@ -2,7 +2,7 @@
 
 - Date: 2026-12-01
 - Agent: codebuff
-- Task: T-031
+- Task: T-032
 - Branch: `agent/visual-tolerance`
 
 ## Goal
