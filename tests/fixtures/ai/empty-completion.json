@@ -1,0 +1,25 @@
+{
+  "fixture": "empty-completion",
+  "notes": "A 200 whose content is whitespace. An empty completion is a provider failure, not something to repair: send it back and the user gets a second billed call for the same nothing.",
+  "status": 200,
+  "body": {
+    "id": "chatcmpl_fixture_empty",
+    "object": "chat.completion",
+    "model": "qwen/qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "   "
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 480,
+      "completion_tokens": 0,
+      "total_tokens": 480
+    }
+  }
+}

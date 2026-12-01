@@ -86,7 +86,9 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
       cross-workspace/authorization spec — 2 passing.
 - [x] `npm run typecheck` clean, `npm run build` clean.
 - [x] Visual QA harness (`node scripts/shots.mjs`) producing 16 screenshots, no console errors.
-- [~] AI success path E2E: runs through the deterministic planner; a model-backed run needs a key.
+- [~] AI success path E2E: the browser run uses the deterministic planner; `tests/model-path.test.ts`
+      replays recorded Groq transcripts over real HTTP (valid proposal, one repair, 429/5xx), and a
+      live-key run still needs a funded key.
 
 ## Phase 10 — Polish and iteration
 

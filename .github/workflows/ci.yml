@@ -18,9 +18,11 @@ on:
   pull_request:
 
 # Read-only. The workflow needs no repository write access and no secret: in
-# particular GROQ_API_KEY is never provided, so the AI pipeline exercises the same
-# labelled local-planner path a key-less deployment uses. A green run therefore says
-# nothing about the model path (see T-004).
+# particular GROQ_API_KEY is never provided, so the browser acceptance suite
+# exercises the labelled local-planner path. The model path's HTTP adapter, repair
+# and validation are covered deterministically by tests/model-path.test.ts, which
+# replays recorded transcripts against a loopback server; a live provider call is
+# still not made here (T-004).
 permissions:
   contents: read
 

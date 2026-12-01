@@ -1,0 +1,25 @@
+{
+  "fixture": "repaired-proposal",
+  "notes": "The reply to the repair prompt. Its operations are id-free (add a component, set the theme), so they apply to any generated project document.",
+  "status": 200,
+  "body": {
+    "id": "chatcmpl_fixture_repaired",
+    "object": "chat.completion",
+    "model": "qwen/qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"summary\":\"Dark workspace with a calendar\",\"message\":\"Switched to dark mode and added a calendar to the overview. Preview it, then apply.\",\"operations\":[{\"op\":\"addComponent\",\"page\":\"overview\",\"type\":\"Calendar\",\"column\":9,\"span\":4},{\"op\":\"setTheme\",\"theme\":\"dark\"}]}"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 874,
+      "completion_tokens": 96,
+      "total_tokens": 970
+    }
+  }
+}

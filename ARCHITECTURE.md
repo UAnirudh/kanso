@@ -475,6 +475,23 @@ the pre-ellipsis baselines back: the gate now fails on 277 pixels where it used 
 still cannot see is unchanged from ADR-17: hover and focus states, dialogs, the assistant
 preview, phone widths, and anything that only changes after interaction.
 
+**ADR-20 — The model path is replayed at its HTTP boundary, never by mocking modules.**
+CI has no `GROQ_API_KEY`, so every green run so far says nothing about the adapter production
+actually uses: the acceptance suite drives the labelled local planner, and the only provider check
+needs a running server and a deliberately invalid key. `tests/model-path.test.ts` starts an
+OpenAI-compatible server on a loopback port, points `GROQ_BASE_URL` at it and queues recorded
+chat-completion bodies from `tests/fixtures/ai/`. The real adapter's `fetch`, auth header,
+JSON-mode body, status handling (429 without a retry, one retry on 5xx), JSON extraction, envelope
+validation, the single repair attempt, the engine, `ai_requests` and `applyProposal` all run
+against a migrated SQLite file. Generated node ids are random, so a fixture names a component as
+`{{component:TaskBoard}}` and the test resolves it against the document it generated.
+The alternative — `vi.mock` on the provider module, or a bypass inside it — would skip exactly the
+code where those bugs live (request shape, retry policy, usage accounting) and would stay green
+while the wire contract drifted. What a recording cannot prove is what was not recorded: Groq's
+live authentication, latency and current output. Those remain `node scripts/ai-provider-check.mjs`
+with a funded key, and the fixtures must be refreshed from a real response when the provider
+changes shape — they pin our handling, not the provider's behaviour.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
