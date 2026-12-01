@@ -1,15 +1,13 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { WorkspaceClient } from "@/components/workspace/WorkspaceClient";
 import { providerInfo } from "@/lib/ai/provider";
 import { requireGuest, type Guest } from "@/lib/identity";
 import { HttpError } from "@/lib/errors";
-import { requireAppAccess } from "@/lib/repo/apps";
+import { getApp, requireAppAccess } from "@/lib/repo/apps";
 import { listActivity, listDeletedRecords, listRecords } from "@/lib/repo/records";
 import { listAuditEvents } from "@/lib/repo/audit";
 import { listMembers } from "@/lib/repo/workspaces";
 import { interfaceHistory, loadInterface } from "@/lib/interface/service";
-
-export const dynamic = "force-dynamic";
 
 type AppAccess = ReturnType<typeof requireAppAccess>;
 
@@ -18,17 +16,29 @@ export default async function ApplicationPage({
 }: {
   params: Promise<{ appId: string }>;
 }) {
-  const guest = await requireGuest();
   const { appId } = await params;
 
-  // The access check runs before anything renders, so a missing or forbidden app answers 404
-  // rather than flushing a shell with a 200.
+  // Existence is not identity, so it is decided before the cookie read: the guest lookup is the
+  // first dynamic API on this route, and whatever runs after it may already be streaming (see the
+  // redirect below).
+  if (!getApp(appId)) redirect(`/apps/${encodeURIComponent(appId)}/unavailable`);
+
+  const guest = await requireGuest();
+
+  // The access check runs before anything renders, so a forbidden app answers 404 rather than
+  // flushing a shell with a 200.
   let access: AppAccess;
   try {
     access = requireAppAccess(appId, guest.id);
   } catch (error) {
     if (error instanceof HttpError && (error.status === 403 || error.status === 404)) {
-      notFound();
+      // `notFound()` cannot answer this: in a production build Next catches it outside the React
+      // render and serves a hardcoded `<html id="__next_error__">` whose body holds only the RSC
+      // payload, so the 404 copy exists for a browser that hydrates and not in the document at all
+      // (measured 2026-12-01; vercel/next.js#99287, #98954, #100596). Handing the request to a path
+      // no route matches — everything under `/apps/<id>/` except the app itself — gets the 404 page
+      // rendered inside the root layout with the real status, which is what `not-found.tsx` is for.
+      redirect(`/apps/${encodeURIComponent(appId)}/unavailable`);
     }
     throw error;
   }
