@@ -468,7 +468,7 @@ export function MembersDialog({
       title="Workspace members"
       description="Every browser that opens Kanso joins this workspace automatically. Data is shared; each browser keeps its own interface."
     >
-      <ul className="divide-y divide-[#16191e]">
+      <ul aria-label="Workspace members" className="divide-y divide-[#16191e]">
         {members.map((member) => (
           <li key={member.userId} className="flex items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
@@ -536,14 +536,14 @@ export function MembersDialog({
               removing a member is recorded here.
             </p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <ul aria-label="Recent admin changes" className="mt-2 space-y-1.5">
               {audit.map((event) => (
                 <li
                   key={event.id}
                   className="flex items-baseline justify-between gap-3 text-[11.5px] leading-relaxed text-[#a6a9b3]"
                 >
                   <span>{auditSentence(event)}</span>
-                  <span className="shrink-0 text-[10.5px] text-[#6f727d]">
+                  <span className="shrink-0 text-[10.5px] text-[#8a8d98]">
                     {relativeTime(event.createdAt)}
                   </span>
                 </li>

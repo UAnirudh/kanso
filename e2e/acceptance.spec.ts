@@ -130,7 +130,9 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
   // 12. Role boundaries: an admin demotes B to viewer. No browser owns the shared
   // workspace, so management rights never depend on one cookie.
   await pageA.getByRole("button", { name: "Members" }).click();
-  const memberRow = pageA.locator("li", { hasText: guestB });
+  const memberRow = pageA
+    .getByRole("list", { name: "Workspace members" })
+    .locator("li", { hasText: guestB });
   await expect(memberRow).toBeVisible();
   await memberRow.getByRole("combobox").selectOption("viewer");
   await expect(memberRow.getByRole("combobox")).toHaveValue("viewer");
@@ -171,7 +173,9 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
 
   await openApp(pageA);
   await pageA.getByRole("button", { name: "Members" }).click();
-  const staleRow = pageA.locator("li", { hasText: guestA });
+  const staleRow = pageA
+    .getByRole("list", { name: "Workspace members" })
+    .locator("li", { hasText: guestA });
   await expect(staleRow).toBeVisible();
   await staleRow.getByRole("button", { name: "Remove" }).click();
   await expect(staleRow).toHaveCount(0);
