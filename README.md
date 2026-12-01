@@ -323,8 +323,8 @@ copy the files off the host. `backups/` is git-ignored.
 5. Start the app. It applies any migrations the snapshot predates; rows newer than the snapshot are
    gone — that is what restoring means.
 
-To get one application's data out as JSON instead, use the export route, which needs the caller's
-identity cookie like every other API route:
+To get one application's data out as JSON instead, click **Export** on its card on the dashboard,
+or use the export route, which needs the caller's identity cookie like every other API route:
 
 ```bash
 curl -b 'kanso_device=<id>' http://localhost:3000/api/apps/<appId>/export > app.json
@@ -334,6 +334,29 @@ It returns `kanso.export.v1`: the application, its pages, every task and note, *
 interface document, the generated base every member starts from, and the revision summaries. A
 teammate's layout is never in your export. It is a `Content-Disposition: attachment` download named
 after the application, and a viewer may export their view read-only.
+
+**Restoring an application from an export** creates a new application from the file; it never
+overwrites the one it came from. The ids inside belong to the exporting database, so pages, tasks,
+notes and the interface are written with new ones, the person importing becomes the author of
+every record, assignee ids from the old database are dropped, and the restored app starts with a
+single `init` revision. The exported base layout travels with the file, so the next member to open
+it starts from the arrangement that was exported.
+
+```bash
+jq -n --slurpfile file app.json '{payload: $file[0]}' > import.json
+curl -b 'kanso_device=<id>' -H 'content-type: application/json' \
+  --data @import.json http://localhost:3000/api/apps/import
+```
+
+It answers `201` with the new application's id, its page keys, the number of records and any
+repairs the interface needed. A viewer gets `403`, a malformed or oversized file `400` (six pages
+and 500 records at most), and a restore spends the same five-applications-per-fifteen-minutes
+budget as generating one.
+
+The dashboard exposes the same pair without a terminal: **Export** on an application card downloads
+the file (a viewer gets their own read-only view) and **Restore from file**, beside *Your
+applications*, posts the download back and opens the restored app. The recipe below is the scripted
+path, not the only one.
 
 Serverless platforms such as Vercel are still not suitable as-is: `better-sqlite3` needs a local
 writable file. Moving to Postgres first is the path (see ADR-1 — queries are confined to
