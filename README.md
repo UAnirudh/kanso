@@ -335,6 +335,24 @@ interface document, the generated base every member starts from, and the revisio
 teammate's layout is never in your export. It is a `Content-Disposition: attachment` download named
 after the application, and a viewer may export their view read-only.
 
+**Restoring an application from an export** creates a new application from the file; it never
+overwrites the one it came from. The ids inside belong to the exporting database, so pages, tasks,
+notes and the interface are written with new ones, the person importing becomes the author of
+every record, assignee ids from the old database are dropped, and the restored app starts with a
+single `init` revision. The exported base layout travels with the file, so the next member to open
+it starts from the arrangement that was exported.
+
+```bash
+jq -n --slurpfile file app.json '{payload: $file[0]}' > import.json
+curl -b 'kanso_device=<id>' -H 'content-type: application/json' \
+  --data @import.json http://localhost:3000/api/apps/import
+```
+
+It answers `201` with the new application's id, its page keys, the number of records and any
+repairs the interface needed. A viewer gets `403`, a malformed or oversized file `400` (six pages
+and 500 records at most), and a restore spends the same five-applications-per-fifteen-minutes
+budget as generating one.
+
 Serverless platforms such as Vercel are still not suitable as-is: `better-sqlite3` needs a local
 writable file. Moving to Postgres first is the path (see ADR-1 — queries are confined to
 `lib/repo/*`, documents become `jsonb`, placeholders change from `?` to `$1`).

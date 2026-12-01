@@ -555,7 +555,35 @@ single-record case is a tombstone with its own restore route (ADR-22), and this 
 tombstone cannot — a lost volume, a corrupted file, a database that has to be moved.
 What neither mechanism does: nothing schedules the snapshot or moves it off the host, there is no
 import (restoring is stopping the server and putting the file back), and an export recovers what
-existed when it ran, not what was purged or never written.## 10. Request flows (concrete)
+existed when it ran, not what was purged or never written.
+
+**ADR-25 — An export is restored into a new application, never into the rows it came from.**
+`GET /api/apps/[appId]/export` had no reader: ADR-24 recorded that restoring an export meant
+putting a database file back, so the JSON was a format nothing in the app could consume.
+`POST /api/apps/import` (`lib/services/import.ts`) takes a `kanso.export.v1` file verbatim under
+`payload` and creates a new application from it — pages, live tasks and notes, the generated base
+and the caller's own interface document.
+It creates rather than merges because the file carries ids from another database: application,
+page, record and guest ids that name nothing here. Updating existing rows would need a stable
+identity the format does not carry, and a hand-edited file could overwrite shared data; every row
+gets a new id and the source stays untouched. The importer becomes the author of every record and
+assignees are cleared, because `created_by` is a foreign key to a local guest and an assignee from
+the old database would point at nobody.
+The file is untrusted input, so it is validated twice: Zod checks the envelope and the closed
+vocabularies (the format literal, lowercase page keys, task status and priority, date shape,
+lengths, at most 500 records and 6 pages), and both documents are rebuilt field by field and
+passed through `normalizeDocument`, which drops an unknown component type before it can reach the
+renderer (invariant 1). The base document travels too; otherwise the next member to open the
+application would fork a default layout instead of the exported one.
+Import spends the `app-create:<user>` budget generation spends (T-033): both insert an
+application into the shared workspace, and a second uncapped path would defeat the first. A viewer
+is refused before the file is parsed, and the target is the caller's membership — the
+`workspaceId` stored in the file is ignored.
+What it does not do: it cannot bring back an application deleted after the export was taken, it
+carries revision summaries rather than revision documents (that is what the format stores), and
+it has no UI — the route and the README example are the surface, symmetric with export.
+
+## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
 → `claimAccount` writes credentials onto the current guest row and clears `device_id`, or

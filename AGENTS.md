@@ -119,6 +119,7 @@ lib/ai/                     provider (Groq adapter), prompt, local-planner (labe
 lib/repo/                   all SQL access: users, workspaces, apps, records, ai
 lib/services/generation.ts  constrained template generation
 lib/services/export.ts      per-app JSON export (kanso.export.v1), authorization included
+lib/services/import.ts      restore an export into a new application, sharing the app-create budget
 lib/db.ts                   connection, pragmas, migration runner
 lib/api.ts · lib/errors.ts  response envelope, HttpError, same-origin guard
 lib/identity.ts             guest/device identity (httpOnly cookie, no sign-in)
