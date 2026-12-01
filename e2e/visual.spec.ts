@@ -28,6 +28,18 @@ import { generateWorkspace, openPage, switchTheme } from "./workspace";
  *   npx playwright test e2e/visual.spec.ts --update-snapshots
  */
 
+/**
+ * ADR-19: the personal calendar's activity feed prints each actor's name, and
+ * identity derives that name from the random device id (`lib/identity.ts`), so
+ * every run re-rendered "Guest 12A3" as different pixels — 2,191 of them, which
+ * is what the old 0.2 % budget existed to absorb. Masking the name does not
+ * work: its box is as wide as the name, so the mask itself moves. A fixed
+ * device id makes the guest row (and so the name) the same every run, which is
+ * what lets the gate compare the page at zero tolerance.
+ */
+const PINNED_DEVICE_ID = "00000000000000000000000000000000";
+const DEVICE_COOKIE = "kanso_device"; // lib/identity.ts
+
 const TEMPLATES = [
   {
     name: "project",
@@ -77,6 +89,9 @@ for (const template of TEMPLATES) {
   test(`${template.name} template renders identically on every page in both themes`, async ({
     page,
   }) => {
+    await page.context().addCookies([
+      { name: DEVICE_COOKIE, value: PINNED_DEVICE_ID, domain: "127.0.0.1", path: "/" },
+    ]);
     await generateWorkspace(page, template.prompt, template.marker);
 
     for (const { title, marker } of template.pages) {

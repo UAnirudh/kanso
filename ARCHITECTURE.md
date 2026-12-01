@@ -457,6 +457,24 @@ navigation sheet and the slide-over assistant while they are open. Still outside
 states, keyboard order and the accent/density variants — axe cannot see them, and driving the
 keyboard is the next slice.
 
+**ADR-19 — The screenshot budget is an absolute count, and the guest is pinned.**
+ADR-17's tolerance was 0.2 % of the page, which at the 1440 × 900 viewport is 2,592 pixels —
+and the calendar ellipsis (T-026) moved only 277 and 244 on the project template's two palettes
+and 2,234 and 2,139 on the personal one. Every page passed, so the gate could not see a text
+change at all. Re-measuring the drift that budget was meant to absorb found where it came from:
+the personal calendar's activity feed prints each actor's name, identity derives that name from
+the browser's random device id, and five rows rendering as "Guest 12A3" moved 2,191 pixels
+between two runs of unchanged code. Masking the name does not help, because the mask is only as
+wide as the name it covers. `e2e/visual.spec.ts` now sets a fixed `kanso_device` cookie before it
+generates, so the guest row — and its name — is the same on every run: at `maxDiffPixels: 0`
+all 14 captures are identical, which is the floor a budget can be argued from. The config sets
+`maxDiffPixels: 32`, an absolute count rather than a share, so a taller page no longer buys a
+proportionally bigger blind spot: a stray antialiased edge is a few pixels, while the smallest
+real change measured — one template's relabelled calendar chips — is 244. Verified by putting
+the pre-ellipsis baselines back: the gate now fails on 277 pixels where it used to pass. What it
+still cannot see is unchanged from ADR-17: hover and focus states, dialogs, the assistant
+preview, phone widths, and anything that only changes after interaction.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
