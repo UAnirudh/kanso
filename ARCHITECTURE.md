@@ -507,6 +507,24 @@ The cost is that someone legitimately comparing a sixth template in a quarter ho
 applications are shared, the five they already made are still there. Five is well above a person's
 use and well below a script's.
 
+**ADR-22 — Recovery is a verified database copy plus a versioned JSON export.**
+Neither existed: the disk survives deploys but is not a backup, a record is hard-deleted with no
+trash, and nothing could be taken out of the app in a readable form. Two mechanisms, because they
+answer different failures. `scripts/backup.mjs` copies the whole database with `VACUUM INTO`, which
+is the only copy that is consistent while the server is running — a file copy of a WAL database can
+catch a checkpoint mid-flight, and the WAL can hold commits the main file has not seen. The copy is
+then reopened read-only and must pass `integrity_check`, `foreign_key_check` and a row count of the
+tables the app needs, because a backup nobody read is a guess: `integrity_check` alone would pass a
+copy of the wrong file. `GET /api/apps/[appId]/export` writes `kanso.export.v1` — the app, its
+pages, every task and note, the caller's own interface document, the generated base and the
+revision summaries. Authorization stays in the service (`requireAppAccess`), not the route, so a
+second caller cannot skip it; the interface document is the caller's own, since exporting a
+teammate's layout would break invariant 7. The format carries its name and version because the
+point of an export is that something other than this codebase reads it.
+What neither mechanism does: nothing schedules the snapshot or moves it off the host, there is no
+import (restoring is stopping the server and putting the file back), and there is still no soft
+delete — an export recovers what existed when it ran, not what was deleted before it.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)

@@ -74,6 +74,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:reset` | Delete the local database (schema rebuilds on next request) |
+| `node scripts/backup.mjs [dir]` | Write a verified snapshot of the database to `backups/` (or `dir`) |
 | `node scripts/shots.mjs` | Screenshot the running app to `screenshots/` for visual QA |
 | `node scripts/ai-provider-check.mjs` | Provider error-path check (uses an invalid key against a local server) |
 
@@ -109,10 +110,10 @@ lib/interface/          types, catalogue, operations, engine, store, service, te
 lib/ai/                 provider adapter, prompts, local planner, pipeline
 lib/identity.ts · lib/client-origin.ts  identity resolution, cookie options, caller origin
 lib/repo/               SQL data access (guests, accounts, workspaces, apps, records, ai, budgets)
-lib/services/           application generation
+lib/services/           application generation, per-app export
 migrations/             SQL schema
 tests/ · e2e/           Vitest unit tests · Playwright acceptance tests
-scripts/                migrations, reset, screenshots, provider check
+scripts/                migrations, reset, backup, screenshots, provider check
 PRD.md · ARCHITECTURE.md · IMPLEMENTATION_PLAN.md
 AGENTS.md · CLAUDE.md · agents/   the agent contract, its pointer, and the shared task board + handoff log
 ```
@@ -267,10 +268,50 @@ the image, a volume mounted at `/var/data`, and `DATABASE_PATH=/var/data/kanso.d
 
 ### Data notes
 
-- The disk survives deploys, restarts and rebuilds. It is **not a backup**: there are no automatic
-  snapshots. Copy the file off periodically, or move to Postgres for managed backups.
+- The disk survives deploys, restarts and rebuilds. It is **not a backup**: nothing snapshots it
+  or stores a copy off the host (see below to take one), and Postgres would bring managed backups.
 - Run **one instance**. SQLite allows a single writer; a disk also pins the service to one instance.
 - Deploys restart the service briefly; there is no zero-downtime swap with a disk attached.
+
+### Backup, restore and export
+
+`scripts/backup.mjs` copies the live database through SQLite itself (`VACUUM INTO`), so the copy is
+consistent even while the server is writing — a plain file copy of a WAL database is not — and then
+reopens it to prove it is readable: `integrity_check`, `foreign_key_check` and the row counts of the
+users, applications, records and interfaces. It exits non-zero and prints the reason if any of that
+fails, so a scripted backup fails loudly instead of leaving a file nobody can restore.
+
+```bash
+node scripts/backup.mjs                    # → backups/kanso-20261201T024500Z.db
+node scripts/backup.mjs /mnt/backups       # any destination, e.g. the mounted Render disk or a share
+DATABASE_PATH=/var/data/kanso.db node scripts/backup.mjs /mnt/backups   # a container or Render shell
+```
+
+Nothing schedules it: run it from cron, a systemd timer, or a step in your deploy pipeline, and
+copy the files off the host. `backups/` is git-ignored.
+
+**Restoring** a snapshot is deliberate, manual, and replaces everything:
+
+1. Stop the app, so no process holds the file.
+2. Check the snapshot before trusting it: `sqlite3 snapshot.db 'PRAGMA integrity_check;'` should
+   print `ok` (the script already did this when it was written).
+3. Keep the current file rather than overwriting it: `mv "$DATABASE_PATH" "$DATABASE_PATH.broken"`.
+4. Copy the snapshot into place, and remove stale `-wal`/`-shm` siblings next to it, which belong
+   to the old file: `cp snapshot.db "$DATABASE_PATH" && rm -f "$DATABASE_PATH-wal" "$DATABASE_PATH-shm"`.
+5. Start the app. It applies any migrations the snapshot predates; rows newer than the snapshot are
+   gone — that is what restoring means.
+
+To get one application's data out as JSON instead, use the export route, which needs the caller's
+identity cookie like every other API route:
+
+```bash
+curl -b 'kanso_device=<id>' http://localhost:3000/api/apps/<appId>/export > app.json
+```
+
+It returns `kanso.export.v1`: the application, its pages, every task and note, **your own**
+interface document, the generated base every member starts from, and the revision summaries. A
+teammate's layout is never in your export. It is a `Content-Disposition: attachment` download named
+after the application, and a viewer may export their view read-only.
 
 Serverless platforms such as Vercel are still not suitable as-is: `better-sqlite3` needs a local
 writable file. Moving to Postgres first is the path (see ADR-1 — queries are confined to
@@ -288,7 +329,9 @@ live Groq completion (no key on this machine).
 
 ## Known limitations
 
-- **Single-node SQLite**: one writer, no horizontal scaling, no managed backups yet.
+- **Single-node SQLite**: one writer, no horizontal scaling, and no managed backups —
+  `node scripts/backup.mjs` writes a verified snapshot, but nothing schedules it or stores it off
+  the host, and restoring is a manual file copy with the server stopped.
 - **Model path unverified end to end**: the Groq integration is implemented and its error path is
   exercised, but this environment has no `GROQ_API_KEY`, so the acceptance suite runs through the
   labelled deterministic planner. A successful live completion is unverified here.
@@ -306,6 +349,8 @@ live Groq completion (no key on this machine).
 - **No account recovery.** There is no password reset, email verification or account deletion, and
   sign-in has no captcha. Per-network throttling trusts `x-forwarded-for`/`x-real-ip`, so a proxy
   must set one of them.
-- **Access boundary returns a 404 screen with HTTP 200** when the route streams its loading shell
-  (no application data is exposed; the API returns 403).
+- **The 404 for a missing application renders from the payload.** The response carries a real `404`
+  and no application data (the API answers `403` for a non-member), but its "This application isn't
+  available" copy arrives in the RSC payload, so a browser with JavaScript disabled sees an empty
+  page — unlike an unmatched route, which renders its copy into the HTML.
 - CSV export, real-time collaboration, SSO and billing are not implemented.
