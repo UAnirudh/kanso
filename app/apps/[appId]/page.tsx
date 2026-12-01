@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { WorkspaceClient } from "@/components/workspace/WorkspaceClient";
-import { WorkspaceSkeleton } from "@/components/workspace/WorkspaceSkeleton";
 import { providerInfo } from "@/lib/ai/provider";
 import { requireGuest, type Guest } from "@/lib/identity";
 import { HttpError } from "@/lib/errors";
@@ -22,8 +20,8 @@ export default async function ApplicationPage({
   const guest = await requireGuest();
   const { appId } = await params;
 
-  // The access check runs before any boundary, so a missing or forbidden app still answers 404
-  // rather than flushing a shell with a 200. Keep the Suspense boundary *below* this point.
+  // The access check runs before anything renders, so a missing or forbidden app answers 404
+  // rather than flushing a shell with a 200.
   let access: AppAccess;
   try {
     access = requireAppAccess(appId, guest.id);
@@ -34,14 +32,12 @@ export default async function ApplicationPage({
     throw error;
   }
 
-  return (
-    <Suspense fallback={<WorkspaceSkeleton />}>
-      <WorkspaceScreen access={access} guest={guest} />
-    </Suspense>
-  );
-}
-
-async function WorkspaceScreen({ access, guest }: { access: AppAccess; guest: Guest }) {
+  // Everything below is a synchronous SQLite read, so the workspace is in the document the
+  // server sends. Do not wrap it in a <Suspense> boundary: React streams such a boundary into a
+  // hidden div and reveals it from a script whose reveal waits for requestAnimationFrame, which
+  // never arrives in a document Chromium reports as hidden (a background tab, an occluded
+  // preview panel). The page then keeps the fallback on screen with the whole interface already
+  // in the response — see AGENTS.md invariant 11 and e2e/deep-link.spec.ts.
   const { document, pages } = loadInterface(access, guest.id);
   const tasks = listRecords(access.app.id, "task");
   const notes = listRecords(access.app.id, "note");
