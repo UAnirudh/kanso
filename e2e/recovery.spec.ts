@@ -75,5 +75,9 @@ test("a file that is not JSON is refused before any request", async ({ page }) =
     buffer: Buffer.from("this is not a Kanso export"),
   });
 
-  await expect(page.getByRole("alert")).toHaveText("That file is not JSON.");
+  // Next mounts its own route announcer with role="alert", so scope to the
+  // message rather than the role alone.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "That file is not JSON." }),
+  ).toBeVisible();
 });

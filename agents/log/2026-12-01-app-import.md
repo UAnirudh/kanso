@@ -44,6 +44,8 @@ back. The format had a writer and no reader.
 - `e2e/recovery.spec.ts` — new: generate, download through the card's Export link, upload the same
   file through Restore from file, land on a different application that renders the board and the
   seeded task; and a non-JSON file is refused by the client without a request.
+- `e2e/acceptance.spec.ts` — its renamed-application link locator is anchored (^), because the
+  card's Export link is the second link whose name contains the app name.
 - `ARCHITECTURE.md` — ADR-26 records why a restore creates rather than merges, why the file is
   untrusted, and why import spends the generation budget. ADR-24 is left untouched; its "there is
   no import" sentence is now history rather than a current claim. The insertion also split the

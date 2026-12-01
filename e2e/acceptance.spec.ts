@@ -274,7 +274,9 @@ test("application and interface lifecycle controls", async ({ browser }) => {
   await card.getByRole("button", { name: "Rename" }).click();
   await card.locator('input[name="name"]').fill("Renamed lifecycle app");
   await card.getByRole("button", { name: "Save name" }).click();
-  await expect(page.getByRole("link", { name: /Renamed lifecycle app/ })).toBeVisible();
+  // Anchored: the card now also holds an Export link whose name contains the app
+  // name, so an unanchored match is ambiguous.
+  await expect(page.getByRole("link", { name: /^Renamed lifecycle app/ })).toBeVisible();
 
   // And deleted, behind a two-step confirmation. The first click only arms the button,
   // so wait for the confirm state before submitting it.
