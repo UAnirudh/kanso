@@ -134,6 +134,8 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
   await expect(memberRow).toBeVisible();
   await memberRow.getByRole("combobox").selectOption("viewer");
   await expect(memberRow.getByRole("combobox")).toHaveValue("viewer");
+  // The change is administration and appears in the workspace's trail.
+  await expect(pageA.getByText(`changed ${guestB} to Viewer`)).toBeVisible();
   await pageA.getByRole("button", { name: "Close", exact: true }).click();
 
   await pageB.reload();
@@ -173,6 +175,7 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
   await expect(staleRow).toBeVisible();
   await staleRow.getByRole("button", { name: "Remove" }).click();
   await expect(staleRow).toHaveCount(0);
+  await expect(pageA.getByText(`removed ${guestA}`)).toBeVisible();
   await pageA.getByRole("button", { name: "Close", exact: true }).click();
 
   // 14. Mobile layout: navigation collapses to a sheet and the canvas stacks.
@@ -347,6 +350,10 @@ test("identity, health and role boundaries are enforced server-side", async ({ b
     `/api/apps/${appId}/records/rec_unknown/restore`,
   );
   expect(cannotRestore.status()).toBe(403);
+
+  // The audit trail names who was removed, so a viewer cannot read it.
+  const cannotAudit = await secondPage.request.get(`/api/apps/${appId}/audit`);
+  expect(cannotAudit.status()).toBe(403);
 
   await second.close();
   await context.close();

@@ -5,6 +5,7 @@ import { requireGuest, type Guest } from "@/lib/identity";
 import { HttpError } from "@/lib/errors";
 import { requireAppAccess } from "@/lib/repo/apps";
 import { listActivity, listDeletedRecords, listRecords } from "@/lib/repo/records";
+import { listAuditEvents } from "@/lib/repo/audit";
 import { listMembers } from "@/lib/repo/workspaces";
 import { interfaceHistory, loadInterface } from "@/lib/interface/service";
 
@@ -43,6 +44,8 @@ export default async function ApplicationPage({
   const notes = listRecords(access.app.id, "note");
   // Only editors can restore, so a viewer's page does not carry the trash at all.
   const deleted = access.canEdit ? listDeletedRecords(access.app.id) : [];
+  // Administration history is not shared with viewers; the API enforces the same rule.
+  const audit = access.canManage ? listAuditEvents(access.workspace.id, 20) : [];
   const activity = listActivity(access.app.id, 12);
   const history = interfaceHistory(access, guest.id).slice(0, 30);
   const members = listMembers(access.workspace.id);
@@ -65,6 +68,7 @@ export default async function ApplicationPage({
       initialTasks={tasks}
       initialNotes={notes}
       initialDeleted={deleted}
+      initialAudit={audit}
       activity={activity}
       initialHistory={history}
       members={members}

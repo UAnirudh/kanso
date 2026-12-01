@@ -1,6 +1,7 @@
 import type { InterfaceDocument, InterfaceNode } from "@/lib/interface/types";
 import type { InterfaceOperation } from "@/lib/interface/operations";
 import type { Role } from "@/lib/roles";
+import type { AuditAction } from "@/lib/repo/audit";
 
 export interface WorkspaceUser {
   id: string;
@@ -47,6 +48,15 @@ export interface TrashedRecordView {
   title: string;
   deletedAt: string;
   deletedByName: string | null;
+}
+
+export interface AuditEventView {
+  id: string;
+  action: AuditAction;
+  actorName: string;
+  targetName: string;
+  detail: string;
+  createdAt: string;
 }
 
 export interface MemberView {

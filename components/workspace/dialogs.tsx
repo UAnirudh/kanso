@@ -7,7 +7,8 @@ import { PROP_CONTROLS, type PropControl } from "@/lib/interface/controls";
 import { CATALOG } from "@/lib/interface/catalog";
 import { PRIORITY_LABEL, STATUS_LABEL, type InterfaceNode, type TaskPriority, type TaskStatus } from "@/lib/interface/types";
 import { ROLE_LABEL, type Role } from "@/lib/roles";
-import type { MemberView, NodeSettingsRequest, TaskDialogState } from "./types";
+import { relativeTime } from "@/lib/format";
+import type { AuditEventView, MemberView, NodeSettingsRequest, TaskDialogState } from "./types";
 
 /* -------------------------------------------------------------------------- */
 /* Task dialog                                                                */
@@ -422,9 +423,27 @@ export function ComponentSettingsDialog({
 /* Members / sharing                                                          */
 /* -------------------------------------------------------------------------- */
 
+function auditSentence(event: AuditEventView): string {
+  switch (event.action) {
+    case "app.rename":
+      return `${event.actorName} renamed “${event.detail}” to “${event.targetName}”`;
+    case "app.delete":
+      return `${event.actorName} deleted the application “${event.targetName}”`;
+    case "member.role":
+      return `${event.actorName} changed ${event.targetName} to ${
+        ROLE_LABEL[event.detail as Role] ?? event.detail
+      }`;
+    case "member.remove":
+      return `${event.actorName} removed ${event.targetName}${
+        event.detail ? ` (was ${ROLE_LABEL[event.detail as Role] ?? event.detail})` : ""
+      }`;
+  }
+}
+
 export function MembersDialog({
   open,
   members,
+  audit,
   canManage,
   busy,
   onClose,
@@ -433,6 +452,7 @@ export function MembersDialog({
 }: {
   open: boolean;
   members: MemberView[];
+  audit: AuditEventView[];
   canManage: boolean;
   busy: boolean;
   onClose: () => void;
@@ -498,6 +518,40 @@ export function MembersDialog({
           </li>
         ))}
       </ul>
+
+      {canManage && (
+        <section
+          aria-labelledby="admin-changes-heading"
+          className="mt-4 border-t border-[#16191e] pt-3"
+        >
+          <h3
+            id="admin-changes-heading"
+            className="text-[10.5px] uppercase tracking-[0.14em] text-[#7f828d]"
+          >
+            Recent admin changes
+          </h3>
+          {audit.length === 0 ? (
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#7f828d]">
+              No admin changes recorded yet. Renaming or deleting an application, changing a role or
+              removing a member is recorded here.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {audit.map((event) => (
+                <li
+                  key={event.id}
+                  className="flex items-baseline justify-between gap-3 text-[11.5px] leading-relaxed text-[#a6a9b3]"
+                >
+                  <span>{auditSentence(event)}</span>
+                  <span className="shrink-0 text-[10.5px] text-[#6f727d]">
+                    {relativeTime(event.createdAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {error && (
         <p role="alert" className="mt-3 text-[12px] text-red-300">

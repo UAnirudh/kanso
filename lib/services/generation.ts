@@ -1,7 +1,9 @@
 import { nowDate } from "../clock";
-import { getDb, newId, nowIso } from "../db";
+import { getDb, newId, nowIso, transaction } from "../db";
 import { badRequest, forbidden, HttpError, notFound } from "../errors";
 import { insertApp, requireAppAccess, updateApp, type App, type AppAccess } from "../repo/apps";
+import { recordAudit } from "../repo/audit";
+import { getUserName } from "../repo/guests";
 import { consumeRateLimit } from "../repo/rate-limit";
 import { getMembership, type Role } from "../repo/workspaces";
 import { buildDocumentFromTemplate, selectTemplate } from "../interface/templates";
@@ -246,15 +248,49 @@ export function renameApplication(input: {
   description?: string;
 }): App {
   const access = requireManageableApp(input.appId, input.userId, "rename");
+  const previousName = access.app.name;
   const name = input.name.trim();
   if (name.length < 2) throw badRequest("Give the application a name.");
   if (name.length > 60) throw badRequest("Keep the name under 60 characters.");
-  return updateApp(access.app.id, { name, description: input.description });
+  return transaction(() => {
+    const updated = updateApp(access.app.id, { name, description: input.description });
+    // A description-only edit is not a rename; do not fill the trail with no-ops.
+    if (updated.name !== previousName) {
+      recordAudit({
+        workspaceId: access.workspace.id,
+        appId: access.app.id,
+        actorId: input.userId,
+        actorName: getUserName(input.userId) ?? "A removed guest",
+        action: "app.rename",
+        targetType: "app",
+        targetId: access.app.id,
+        targetName: updated.name,
+        detail: previousName,
+      });
+    }
+    return updated;
+  });
 }
 
 export function deleteApplication(input: { appId: string; userId: string }): void {
   const access = requireManageableApp(input.appId, input.userId, "delete");
-  getDb().prepare("DELETE FROM apps WHERE id = ?").run(access.app.id);
+  // The event is written before the row disappears, in the same transaction: a
+  // failed write must not leave an untraceable delete, and the log has no foreign
+  // keys, so it survives the cascade either way.
+  transaction((db) => {
+    recordAudit({
+      workspaceId: access.workspace.id,
+      appId: access.app.id,
+      actorId: input.userId,
+      actorName: getUserName(input.userId) ?? "A removed guest",
+      action: "app.delete",
+      targetType: "app",
+      targetId: access.app.id,
+      targetName: access.app.name,
+      detail: access.app.template,
+    });
+    db.prepare("DELETE FROM apps WHERE id = ?").run(access.app.id);
+  });
 }
 
 export type { AppRecord };
