@@ -2,6 +2,7 @@ import type { InterfaceDocument, InterfaceNode } from "@/lib/interface/types";
 import type { InterfaceOperation } from "@/lib/interface/operations";
 import type { Role } from "@/lib/roles";
 import type { AuditAction } from "@/lib/repo/audit";
+import type { DocumentChange } from "@/lib/interface/diff";
 
 export interface WorkspaceUser {
   id: string;
@@ -40,6 +41,8 @@ export interface RevisionView {
   label: string;
   createdAt: string;
   operations: unknown[];
+  /** Component-level delta from the revision before this one. */
+  changes: DocumentChange[];
 }
 
 export interface TrashedRecordView {

@@ -153,6 +153,10 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
 
   // 13. Restore an earlier interface version.
   await pageA.getByRole("button", { name: /versions?$/ }).first().click();
+  // A version explains what it changed before it is restored.
+  await expect(pageA.locator("summary").first()).toBeVisible();
+  await pageA.locator("summary").first().click();
+  await expect(pageA.getByRole("list", { name: /^Changes in / }).first()).toBeVisible();
   await pageA
     .getByRole("button", { name: "Restore version: Generated from your description" })
     .click();
