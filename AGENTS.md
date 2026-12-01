@@ -103,8 +103,13 @@ bash docker/smoke-test.sh        # build + volume + restart persistence check
     on screen forever with the complete interface already in the response, with no console error and
     every chunk `200` (measured 2026-12-01, `agents/log/2026-12-01-deep-link-raf.md`). The route reads
     its data synchronously and renders it into the document; `e2e/deep-link.spec.ts` hard loads it in
-    an active tab, in a background tab and as raw HTML, so a streamed boundary cannot come back
-    unnoticed.
+    an active tab, with JavaScript off and as raw HTML, so a streamed boundary cannot come back
+    unnoticed. The 404 is the same rule: `notFound()` returns the status but not the copy — a
+    production build catches it outside the React render and answers a hardcoded
+    `<html id="__next_error__">` whose body holds only the RSC payload (measured 2026-12-01,
+    `agents/log/2026-12-01-missing-app-404.md`). The page hands a missing or forbidden app to
+    `/apps/<id>/unavailable`, which no route matches, so Next renders `not-found.tsx` inside the root
+    layout with the real `404`; the spec loads that with JavaScript off.
 
 ## 5. Where things live
 

@@ -389,8 +389,9 @@ live Groq completion (no key on this machine).
 - **No account recovery.** There is no password reset, email verification or account deletion, and
   sign-in has no captcha. Per-network throttling trusts `x-forwarded-for`/`x-real-ip`, so a proxy
   must set one of them.
-- **The 404 for a missing application renders from the payload.** The response carries a real `404`
-  and no application data (the API answers `403` for a non-member), but its "This application isn't
-  available" copy arrives in the RSC payload, so a browser with JavaScript disabled sees an empty
-  page — unlike an unmatched route, which renders its copy into the HTML.
+- **A missing application redirects to its own 404.** `/apps/<id>` for an application that does not
+  exist — or whose workspace this browser is not a member of — answers `307` to
+  `/apps/<id>/unavailable`, where the 404 page renders into the HTML with a real `404` status and no
+  application data (the API answers `403` for a non-member). The hop exists because Next 15 cannot
+  put a `notFound()` screen into the served document, only into the payload a browser hydrates.
 - CSV export, real-time collaboration, SSO and billing are not implemented.

@@ -73,6 +73,39 @@ test("the workspace renders with JavaScript switched off", async ({ browser, pag
   await context.close();
 });
 
+test("the missing-app 404 renders its copy with JavaScript switched off", async ({ browser, page }) => {
+  // T-036: `notFound()` answers 404 with a document whose body holds only the RSC
+  // payload, so a browser that cannot run scripts saw a blank page. The route now
+  // hands a missing app to a URL no route matches, and Next renders `not-found.tsx`
+  // inside the root layout there — the same page an unmatched URL gets.
+  //
+  // The identity is minted first: a cookieless load is redirected through
+  // `/api/device` to the dashboard, which would never reach the 404.
+  await page.goto("/");
+
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1440, height: 900 },
+  });
+  await context.addCookies(await page.context().cookies());
+  const noJs = await context.newPage();
+
+  const response = await noJs.goto("/apps/app_unavailable_at_the_ceiling");
+  expect(response?.status()).toBe(404);
+  await expect(
+    noJs.getByRole("heading", { level: 1, name: "This application isn't available" }),
+  ).toBeVisible();
+  await expect(noJs.getByRole("link", { name: "Back to your workspace" })).toBeVisible();
+  // The copy is in the document, not waiting in a hidden segment for a script.
+  await expect(noJs.locator(STREAMED)).toHaveCount(0);
+
+  const raw = await page.request.get("/apps/app_unavailable_at_the_ceiling");
+  expect(raw.status()).toBe(404);
+  expect(await raw.text()).toMatch(/isn(?:&#x27;|')t available/);
+
+  await context.close();
+});
+
 test("the document the server sends already contains the workspace", async ({ page }) => {
   const appId = await generate(page);
 

@@ -557,7 +557,26 @@ What neither mechanism does: nothing schedules the snapshot or moves it off the 
 import (restoring is stopping the server and putting the file back), and an export recovers what
 existed when it ran, not what was purged or never written.
 
-**ADR-25 — An export is restored into a new application, never into the rows it came from.**
+**ADR-25 — The 404 is handed to an unmatched URL, because `notFound()` cannot be read without
+JavaScript.** `notFound()` returns the right status and, in a browser that hydrates, the right
+screen; in a production build it does not put that screen in the document. Measured on 15.5.29:
+`/apps/<unknown>` answered `404` with a 6,695-byte document whose body was
+`<div hidden><!--$?--><template id="B:0">…</template>` — the copy existed only in the RSC payload —
+while an unmatched `/nope` answered `404` with 7,268 bytes and the copy in the HTML. A page that
+throws `notFound()` unconditionally, with no dynamic API, no `force-dynamic` and no redirect in front
+of it, behaves identically, so this is not about suspension or the segment's shape: Next catches the
+error outside the React render, renders the hardcoded `__next_error__` document and leaves the copy
+to the client's access-fallback boundary. Upstream: vercel/next.js#99287, #98954, #98295, #100596;
+`experimental.globalNotFound` covers unmatched routes only.
+So this page does not throw. A missing or forbidden app is handed to `/apps/<id>/unavailable` — three
+segments, so no route matches — and Next answers `404` by rendering `app/not-found.tsx` inside the
+root layout, the one path that puts the copy in the document. It costs a `307` hop and a URL that
+changes; it buys a 404 a browser without JavaScript can read, with the status unchanged. Existence
+is decided before the cookie read, so a dead link does not mint an identity first. The workaround is
+recorded rather than hidden: when Next renders `notFound()` into the document, this route should go
+back to `notFound()` and the hop should go with it.
+
+**ADR-26 — An export is restored into a new application, never into the rows it came from.**
 `GET /api/apps/[appId]/export` had no reader: ADR-24 recorded that restoring an export meant
 putting a database file back, so the JSON was a format nothing in the app could consume.
 `POST /api/apps/import` (`lib/services/import.ts`) takes a `kanso.export.v1` file verbatim under

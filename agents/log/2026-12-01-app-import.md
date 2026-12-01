@@ -2,7 +2,7 @@
 
 - Date: 2026-12-01
 - Agent: codebuff
-- Task: T-040
+- Task: T-041
 - Branch: `agent/app-import`
 
 ## Goal
@@ -36,11 +36,11 @@ back. The format had a writer and no reader.
   the admin gets `201`, and the restored app is a different application with the same record count.
 - `README.md` — "Restoring an application from an export" with the `jq` + `curl` example and what
   the file does and does not carry.
-- `ARCHITECTURE.md` — ADR-25 records why a restore creates rather than merges, why the file is
+- `ARCHITECTURE.md` — ADR-26 records why a restore creates rather than merges, why the file is
   untrusted, and why import spends the generation budget. ADR-24 is left untouched; its "there is
   no import" sentence is now history rather than a current claim. The insertion also split the
   missing newline between ADR-24's last line and `## 10. Request flows`, which was one line in the
-  file.
+  file. Written as ADR-25; renumbered to ADR-26 when PR #46 took 25 for the missing-app 404.
 - `AGENTS.md` §5 — the new service in the file map. `agents/tasks.md` — T-040.
 - `agents/log/README.md` — index row.
 
