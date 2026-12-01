@@ -16,6 +16,7 @@ import {
   saveUserInterface,
   type RevisionKind,
 } from "./store";
+import { diffDocuments } from "./diff";
 import type { InterfaceDocument } from "./types";
 
 export interface LoadedInterface {
@@ -163,11 +164,27 @@ export function undoInterfaceChange(input: {
 }
 
 export function interfaceHistory(access: AppAccess, userId: string) {
-  return listRevisions(access.app.id, userId).map((revision) => ({
-    id: revision.id,
-    kind: revision.kind,
-    label: revision.label,
-    createdAt: revision.createdAt,
-    operations: revision.operations,
-  }));
+  const revisions = listRevisions(access.app.id, userId);
+  const pages = getPages(access.app.id);
+  const pageKeys = pages.map((page) => page.key);
+  // Revisions written before the generator normalized its first document can
+  // differ from what the user actually saw only by a layout repack. Normalize
+  // both sides so a theme change does not read as "three components moved".
+  const documents = revisions.map(
+    (revision) => normalizeDocument(revision.document, { pageKeys }).document,
+  );
+  // Newest first: each entry is a delta from the revision before it, so the
+  // drawer can say what a restore would bring back or take away. The oldest
+  // entry is the starting point and has nothing to compare against.
+  return revisions.map((revision, index) => {
+    const previous = documents[index + 1];
+    return {
+      id: revision.id,
+      kind: revision.kind,
+      label: revision.label,
+      createdAt: revision.createdAt,
+      operations: revision.operations,
+      changes: previous ? diffDocuments(previous, documents[index]!, pages) : [],
+    };
+  });
 }

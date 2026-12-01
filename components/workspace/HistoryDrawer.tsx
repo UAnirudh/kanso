@@ -13,6 +13,12 @@ const KIND_LABEL: Record<string, string> = {
   undo: "Undo",
 };
 
+const CHANGE_MARK: Record<string, string> = {
+  added: "+",
+  removed: "−",
+  changed: "~",
+};
+
 const KIND_TONE: Record<string, string> = {
   init: "text-[#82858f] border-[#262a32]",
   ai: "text-[#a496ff] border-[#8b7cf8]/40",
@@ -146,6 +152,40 @@ export function HistoryDrawer({
                   <p className="mt-0.5 text-[10px] text-[#7f828d]">
                     {relativeTime(revision.createdAt)}
                   </p>
+                  {revision.changes.length > 0 && (
+                    <details className="mt-1">
+                      <summary className="cursor-pointer select-none text-[10.5px] text-[#8a8d98]">
+                        {revision.changes.length} change
+                        {revision.changes.length === 1 ? "" : "s"}
+                      </summary>
+                      <ul
+                        aria-label={`Changes in ${revision.label}`}
+                        className="mt-1 space-y-0.5 border-l border-[#1c1f25] pl-2"
+                      >
+                        {revision.changes.slice(0, 6).map((change) => (
+                          <li
+                            key={change.id}
+                            className="flex items-start gap-1 text-[10.5px] leading-relaxed text-[#a6a9b3]"
+                          >
+                            <span aria-hidden className="w-2 shrink-0 text-[#8a8d98]">
+                              {CHANGE_MARK[change.tone]}
+                            </span>
+                            <span>
+                              {change.title}
+                              {change.detail ? (
+                                <span className="text-[#8a8d98]"> · {change.detail}</span>
+                              ) : null}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {revision.changes.length > 6 && (
+                        <p className="mt-1 text-[10px] text-[#8a8d98]">
+                          +{revision.changes.length - 6} more
+                        </p>
+                      )}
+                    </details>
+                  )}
                 </div>
                 {index !== 0 && (
                   <button
