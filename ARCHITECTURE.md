@@ -555,7 +555,9 @@ single-record case is a tombstone with its own restore route (ADR-22), and this 
 tombstone cannot — a lost volume, a corrupted file, a database that has to be moved.
 What neither mechanism does: nothing schedules the snapshot or moves it off the host, there is no
 import (restoring is stopping the server and putting the file back), and an export recovers what
-existed when it ran, not what was purged or never written.**ADR-25 — The 404 is handed to an unmatched URL, because `notFound()` cannot be read without
+existed when it ran, not what was purged or never written.
+
+**ADR-25 — The 404 is handed to an unmatched URL, because `notFound()` cannot be read without
 JavaScript.** `notFound()` returns the right status and, in a browser that hydrates, the right
 screen; in a production build it does not put that screen in the document. Measured on 15.5.29:
 `/apps/<unknown>` answered `404` with a 6,695-byte document whose body was
