@@ -97,3 +97,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-01 | [Deep link: the workspace is in the document, not behind a streamed boundary](2026-12-01-deep-link-raf.md) | T-035 |
 | 2026-12-01 | [Boundary audit: no other UI is revealed from a script](2026-12-01-boundary-audit.md) | T-035 |
 | 2026-12-01 | [Administration leaves a trail, not just a result](2026-12-01-audit-trail.md) | T-037 |
+| 2026-12-01 | [Recovery: a verified snapshot, a documented restore, and a JSON export](2026-12-01-backup-export.md) | T-009 |
