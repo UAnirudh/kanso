@@ -4,7 +4,7 @@ Instructions for any AI agent (or human) working in this repository. Read this b
 edit. It is short on purpose: the reasoning lives in the docs listed below, and this file is the
 contract for *how to change things without breaking them*.
 
-Last reviewed: 2026-11-24 (see `agents/log/` for the entry that produced the current state).
+Last reviewed: 2026-12-01 (see `agents/log/` for the entry that produced the current state).
 
 ## 1. What this project is
 
@@ -90,21 +90,26 @@ bash docker/smoke-test.sh        # build + volume + restart persistence check
 10. **No new dependencies without a reason written down.** ADR-6/7/8 deliberately avoid component,
     state and charting libraries. Prefer the existing tokens/primitives; if a dependency is truly
     needed, add an ADR.
-11. **Never put a `loading.tsx` on a dynamic route; use an in-page `Suspense` instead.** A
-    route-level boundary flushes the shell before the page's access check runs, so a missing or
-    forbidden app answers `200` with a 404 screen instead of `404`. Measured 2026-11-24: with
-    `app/apps/[appId]/loading.tsx` present, `/apps/<unknown>` returned 200; without it, 404, with
-    client navigation, reload and a cold load all still rendering in under 0.5 s
-    (`agents/log/2026-11-24-deep-link-skeleton.md`). The pending UI lives in
-    `<Suspense fallback={<WorkspaceSkeleton />}>` **inside** `app/apps/[appId]/page.tsx`, added only
-    after `requireAppAccess` has succeeded — below that point it cannot change the status code, and
-    above it it regresses the 404.
+11. **Never put a `loading.tsx` on a dynamic route, and never put the workspace behind a streamed
+    `Suspense` boundary.** A route-level boundary flushes the shell before the page's access check
+    runs, so a missing or forbidden app answers `200` with a 404 screen instead of `404`. Measured
+    2026-11-24: with `app/apps/[appId]/loading.tsx` present, `/apps/<unknown>` returned 200; without
+    it, 404 (`agents/log/2026-11-24-deep-link-skeleton.md`). An in-page boundary is not the fix
+    either: on a hard load React streams the workspace into a hidden `<div id="S:0">` and reveals it
+    from an inline `$RC` script whose reveal is scheduled inside `requestAnimationFrame`, and
+    Chromium does not run rAF in a document it reports as `hidden` — a background tab, an occluded
+    window, an embedded preview panel. The page then keeps the fallback ("Loading your interface…")
+    on screen forever with the complete interface already in the response, with no console error and
+    every chunk `200` (measured 2026-12-01, `agents/log/2026-12-01-deep-link-raf.md`). The route reads
+    its data synchronously and renders it into the document; `e2e/deep-link.spec.ts` hard loads it in
+    an active tab, in a background tab and as raw HTML, so a streamed boundary cannot come back
+    unnoticed.
 
 ## 5. Where things live
 
 ```
 app/                        routes, API handlers, server actions (app/actions.ts)
-app/apps/[appId]/page.tsx   workspace entry: access check → Suspense → load everything → WorkspaceClient
+app/apps/[appId]/page.tsx   workspace entry: access check → load everything → WorkspaceClient, in the document
 components/workspace/       shell (Sidebar, TopBar), AiPanel, HistoryDrawer, dialogs
 components/workspace/render/  canvas, registry (type → component), the ten component views
 lib/interface/              types, catalog, operations, engine (apply/normalize/pack), store, service,
