@@ -74,7 +74,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:reset` | Delete the local database (schema rebuilds on next request) |
-| `node scripts/backup.mjs [dir]` | Write a verified snapshot of the database to `backups/` (or `dir`) |
+| `npm run db:backup` | Write a verified snapshot of the database to `backups/` (append `-- <dir>` for another destination) |
 | `node scripts/shots.mjs` | Screenshot the running app to `screenshots/` for visual QA |
 | `node scripts/ai-provider-check.mjs` | Provider error-path check (uses an invalid key against a local server) |
 
@@ -304,9 +304,9 @@ users, applications, records and interfaces. It exits non-zero and prints the re
 fails, so a scripted backup fails loudly instead of leaving a file nobody can restore.
 
 ```bash
-node scripts/backup.mjs                    # → backups/kanso-20261201T024500Z.db
-node scripts/backup.mjs /mnt/backups       # any destination, e.g. the mounted Render disk or a share
-DATABASE_PATH=/var/data/kanso.db node scripts/backup.mjs /mnt/backups   # a container or Render shell
+npm run db:backup                          # → backups/kanso-20261201T024500Z.db
+npm run db:backup -- /mnt/backups          # any destination, e.g. the mounted Render disk or a share
+DATABASE_PATH=/var/data/kanso.db npm run db:backup -- /mnt/backups   # a container or Render shell
 ```
 
 Nothing schedules it: run it from cron, a systemd timer, or a step in your deploy pipeline, and
@@ -375,7 +375,7 @@ live Groq completion (no key on this machine).
 ## Known limitations
 
 - **Single-node SQLite**: one writer, no horizontal scaling, and no managed backups —
-  `node scripts/backup.mjs` writes a verified snapshot, but nothing schedules it or stores it off
+  `npm run db:backup` writes a verified snapshot, but nothing schedules it or stores it off
   the host, and restoring is a manual file copy with the server stopped.
 - **Model path unverified end to end**: the Groq integration is implemented and its error path is
   exercised, but this environment has no `GROQ_API_KEY`, so the acceptance suite runs through the
