@@ -66,6 +66,8 @@ Rules
 
 | T-043 | `npm audit --audit-level=high` fails on `tar@7.5.23` — a dev dependency via `@tailwindcss/postcss` → `@tailwindcss/oxide` — because 21 high-severity node-tar advisories cover every version `<=8.0.1`; `npm audit fix` moves it. The gate is required on `main`, so it blocks every pull request until the lockfile moves, and nothing in the repo caused it: `main`'s push run on `b864e43` (2026-12-01) was green on this same lockfile, and the advisory set was published since. Found while opening #50, which adds no dependency; recorded rather than fixed in passing (AGENTS.md §9.3). Reproduced locally on this branch: same lockfile, same single high finding. | — | — | todo | — |
 
+| T-044 | #51 cleared the advisories by pinning `"tar": "^8.1.0"` in `overrides` — a major above the `^7.4.3` that `@tailwindcss/oxide` declares — and the reason lived only in a pull request description, so a future `npm dedupe` or Tailwind bump would read the lockfile as broken and revert it. **Resolved 2026-12-03:** ADR-27 records why the override was chosen over `npm audit fix --force` and over moving Tailwind to 4.3.5, that oxide's postinstall is the only consumer and `require('tar')` still exports `extract` on 8.1.0, that nothing the app ships imports it, the CI evidence on #51 and #50, and the condition for removing the line; `agents/log/2026-12-03-tar-override.md` is the handoff. | codebuff | `agent/tar-override-adr` | review | `agents/log/2026-12-03-tar-override.md` |
+
 ## Backlog (not yet scoped)
 
 - Postgres migration + hosted deployment (ADR-1 exit path: `jsonb` documents, `?` → `$1`, diffs
