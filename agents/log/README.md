@@ -103,3 +103,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-01 | [The missing-app 404 is in the document, not only in the payload](2026-12-01-missing-app-404.md) | T-036 |
 | 2026-12-01 | [The board's ADR reference was wrong, and nothing read the prose](2026-12-01-adr-reference-guard.md) | T-040 |
 | 2026-12-01 | [An export can be restored, not just downloaded](2026-12-01-app-import.md) | T-041 |
+| 2026-12-03 | [The verified backup gets the `npm run db:backup` alias](2026-12-03-db-backup-alias.md) | T-042 |

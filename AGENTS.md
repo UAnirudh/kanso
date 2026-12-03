@@ -49,7 +49,7 @@ npx playwright install chromium  # once per machine, before test:e2e
 
 npm run build && npm start       # production build + server
 npm run db:reset                 # delete the local DB (schema rebuilds on next request)
-node scripts/backup.mjs [dir]    # verified snapshot of the DB via VACUUM INTO (default backups/)
+npm run db:backup                # verified snapshot via VACUUM INTO (default backups/, or `-- <dir>`)
 node scripts/shots.mjs           # screenshot the running app into screenshots/ for visual QA
 ```
 
