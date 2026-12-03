@@ -43,6 +43,8 @@ directory, and `npm run … -- <dir>` passes it through unchanged.
 - No restore was performed; the snapshot was written and discarded.
 - The Render shell form (`DATABASE_PATH=… npm run db:backup -- …`) was not run in a container.
 
+- CI on `a3e96b4`: `typecheck . test . build`, `playwright acceptance`, the schema job and the Docker smoke are green; `npm audit (high)` is red for `tar@7.5.23`, which this branch does not touch - recorded as T-043 on the board.
+
 ## Next step
 
 Merge the pull request once the five required contexts are green; nothing depends on it beyond the

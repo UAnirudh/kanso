@@ -64,6 +64,8 @@ Rules
 
 | T-042 | `scripts/backup.mjs` landed with #43 but `package.json` never gained a `db:backup` script, so `npm run db:backup` — the name #10 promised and the shape `db:migrate`/`db:reset` implies — did not exist, and the docs told readers to call the script path directly. **Resolved 2026-12-03:** `package.json` adds `"db:backup": "node scripts/backup.mjs"`; the README scripts table, the backup/restore block and the known-limitation line, and `AGENTS.md` §3 now use the alias, with `-- <dir>` for a destination and the `DATABASE_PATH=…` form for a container. No script, schema or test change. | codebuff | `agent/db-backup-alias` | review | `agents/log/2026-12-03-db-backup-alias.md` |
 
+| T-043 | `npm audit --audit-level=high` fails on `tar@7.5.23` — a dev dependency via `@tailwindcss/postcss` → `@tailwindcss/oxide` — because 21 high-severity node-tar advisories cover every version `<=8.0.1`; `npm audit fix` moves it. The gate is required on `main`, so it blocks every pull request until the lockfile moves, and nothing in the repo caused it: `main`'s push run on `b864e43` (2026-12-01) was green on this same lockfile, and the advisory set was published since. Found while opening #50, which adds no dependency; recorded rather than fixed in passing (AGENTS.md §9.3). Reproduced locally on this branch: same lockfile, same single high finding. | — | — | todo | — |
+
 ## Backlog (not yet scoped)
 
 - Postgres migration + hosted deployment (ADR-1 exit path: `jsonb` documents, `?` → `$1`, diffs
