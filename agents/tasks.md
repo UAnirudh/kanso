@@ -66,6 +66,8 @@ Rules
 
 | T-043 | `npm audit --audit-level=high` fails on `tar@7.5.23` — a dev dependency via `@tailwindcss/postcss` → `@tailwindcss/oxide` — because 21 high-severity node-tar advisories cover every version `<=8.0.1`; `npm audit fix` moves it. The gate is required on `main`, so it blocks every pull request until the lockfile moves, and nothing in the repo caused it: `main`'s push run on `b864e43` (2026-12-01) was green on this same lockfile, and the advisory set was published since. Found while opening #50, which adds no dependency; recorded rather than fixed in passing (AGENTS.md §9.3). Reproduced locally on this branch: same lockfile, same single high finding. | — | — | todo | — |
 
+| T-045 | The tester guide's step 6 says "look at the same app from a second browser (or a private window)", but a cookieless browser that deep-linked to `/apps/<id>` was redirected through `/api/device` to `/dashboard`: identity minting dropped the path, so a shared application link looked broken. **Resolved 2026-12-04:** `requireGuest(nextPath)` carries the path as `?next=`, and `GET /api/device` returns there through `safeNextPath()` — same-origin paths only; `https://…`, `//host`, `/\host` and control characters fall back to `/dashboard`. `tests/identity.test.ts` pins both halves and `e2e/deep-link.spec.ts` opens an app in a cookieless context. Found by walking the guide end to end against the tunnel. | codebuff | `agent/deep-link-identity-next` | review | `agents/log/2026-12-04-tester-walkthrough.md` |
+
 ## Backlog (not yet scoped)
 
 - Postgres migration + hosted deployment (ADR-1 exit path: `jsonb` documents, `?` → `$1`, diffs

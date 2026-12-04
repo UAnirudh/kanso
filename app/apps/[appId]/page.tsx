@@ -23,7 +23,9 @@ export default async function ApplicationPage({
   // redirect below).
   if (!getApp(appId)) redirect(`/apps/${encodeURIComponent(appId)}/unavailable`);
 
-  const guest = await requireGuest();
+  // The path is carried through identity minting, so an app URL shared with a browser that has no
+  // cookie yet opens that app instead of the dashboard.
+  const guest = await requireGuest(`/apps/${encodeURIComponent(appId)}`);
 
   // The access check runs before anything renders, so a forbidden app answers 404 rather than
   // flushing a shell with a 200.

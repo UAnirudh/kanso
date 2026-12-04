@@ -319,7 +319,10 @@ Sign-in was removed deliberately at that point, to ship a usable shared workspac
 provider; accounts were later restored on top of the same identity (ADR-11), not instead of it.
 `GET /api/device` mints a 128-bit id in an httpOnly, SameSite=Lax cookie (Secure in production);
 the first request that uses it creates a guest `users` row and joins — or creates — the single
-workspace marked `workspaces.is_shared`. Every authorization check still runs against a real
+workspace marked `workspaces.is_shared`. A guarded page that a browser reached directly passes its
+own path as `next`, and the mint returns there when that path is same-origin (`safeNextPath`),
+otherwise to the dashboard — so an application link shared with a browser that has no cookie yet
+opens that application instead of dropping the person on the dashboard. Every authorization check still runs against a real
 membership row, so roles, 403s and per-person interface documents are unchanged. The trade-off is
 explicit: the cookie is an identity, not authentication — anyone with the URL joins, and clearing
 cookies starts over. Restoring accounts later means adding a credential check in front of
