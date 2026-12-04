@@ -607,6 +607,44 @@ halves have a dashboard surface — an Export link on every application card, a 
 a Restore from file control beside the list — so a member without a terminal can take and restore
 one.
 
+**ADR-27 — The audit gate is cleared by an `overrides` pin on `tar`, one major above the range
+`@tailwindcss/oxide` declares.** `npm audit --audit-level=high` is one of the five required contexts
+on `main` (§7 of `AGENTS.md`), and the advisory set published after 2026-12-01 covers every `tar`
+version `<=8.0.1` with 21 high-severity findings. The package is not one the app uses: it arrives
+dev-only through `@tailwindcss/postcss@4.1.13` → `@tailwindcss/oxide@4.1.13`, which declares
+`tar: ^7.4.3`. Every 7.x release is inside the advisory range — 7.5.24 is the newest and still
+covered — so `npm audit fix` can move the resolution within the vulnerable band (it took 7.5.23 →
+7.5.24) and the audit still exits 1; a second `npm audit fix --dry-run` then reports the tree up to
+date. A required gate that no branch can satisfy blocks every pull request, #50 included, and
+`main`'s own push run had been green on the same lockfile before the advisories were published.
+Three resolutions exist and two were rejected. `npm audit fix --force` produces the same
+out-of-range lockfile and additionally leaves `npm ls` reporting an invalid tree, because the
+lockfile then resolves outside the parent's declared range with nothing recording that it was
+deliberate — the same result as this decision, minus the reason. Moving `@tailwindcss/postcss` and
+`tailwindcss` to 4.3.5 also works, because `@tailwindcss/oxide` 4.3.5 stopped depending on `tar` at
+all; that change was built and passed all five gates on `agent/audit-fix-tar` (run 47053444445)
+before it was replaced, so it remains the fallback if this override stops being sufficient. It was
+rejected as the larger change: it moves the CSS compiler — which the app does call — to clear a
+build-time advisory in a package it never calls, and it changes the sheet the build emits.
+The override is one line in the block that already pins `postcss` and `sharp`, and what it can break
+is bounded by who requires `tar`. Only `@tailwindcss/oxide`'s `postinstall` does: it `require`s the
+module at top level and calls `extract` once, on a platform tarball it downloads, and only when the
+matching optional `@tailwindcss/oxide-<platform>` package does not resolve — when that package
+resolves, the script returns before touching `tar`. Checked against 8.1.0, `require('tar')` loads
+under CommonJS and `extract` is still a function, so the destructure cannot throw; nothing under
+`app/`, `lib/`, `components/` or `scripts/` imports `tar`, so no server, client or test path can
+observe the major.
+With the override, the lockfile resolves `tar@8.1.0` and drops `minizlib`, `minipass`,
+`@isaacs/fs-minipass` and `chownr`; `npm ci` on npm 10.9 — the npm inside `node:22-bookworm-slim`,
+stricter than a current host npm — accepts it (dry run, exit 0), and `npm audit --audit-level=high`
+exits 0 where it exited 1. Tailwind stays at 4.1.13, so the emitted sheet is unchanged: 52,650
+bytes, 784 rules, the same rule count as the 4.3.5 build's 52,762. The Docker job, which installs
+from a clean `npm ci` with lifecycle scripts enabled, is the gate that pins the postinstall's
+`require`.
+The override is a loan, not a destination: remove it when `@tailwindcss/oxide` stops depending on
+`tar` (as 4.3.5 did) or declares a range that admits 8.x. The audit gate is the check — with the
+line gone, `npm audit --audit-level=high` returning 0 is what proves the parent range caught up.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
