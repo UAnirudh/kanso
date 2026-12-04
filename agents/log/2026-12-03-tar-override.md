@@ -17,7 +17,8 @@ the decision as ADR-27 and hand off what was actually verified.
 - `ARCHITECTURE.md` — ADR-27: why an `overrides` line rather than `npm audit fix --force` or a
   Tailwind bump, what 8.1.0 can break and who can observe it, the CI evidence, and the removal
   condition.
-- `agents/tasks.md` — T-044, claimed then set to `review`, linking here.
+- `agents/tasks.md` — T-044, claimed then set to `review`, linking here; and T-043 closed as
+  `done` once the human confirmed it, pointing at this file.
 - `agents/log/README.md` — index row.
 - `agents/log/2026-12-03-tar-override.md` — this file.
 
@@ -54,11 +55,11 @@ after `main` was merged into its branch as `4ac14a2`.
 
 ## Next step
 
-Merge this documentation pull request once the five contexts are green. Then decide what to do with
-T-043: its scope — "the audit gate is red for `tar`" — is now false, and the row is still `todo`.
+Merge this documentation pull request once the five contexts are green. T-043 is closed on the
+board in the same pull request, so nothing is left waiting on a human after it lands.
 
 ## Open questions
 
-- T-043 is unowned (`—` owner) and still `todo` although the gate it describes is green. Closing it
-  is a status cell plus a link to this file, but the board says to edit only your own row
-  (`AGENTS.md` §9.4), so it is left for the human to confirm rather than changed in passing.
+- None open. T-043 was the only one: it was unowned (`—` owner) and still `todo` although the gate
+  it described was green, and `AGENTS.md` §9.4 keeps an agent out of another row's status cell. The
+  human asked for it closed, so the row now reads `done` with its owner, branch and a link here.
