@@ -24,10 +24,12 @@ import { TopBar } from "./TopBar";
 import { AiPanel } from "./AiPanel";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { ComponentSettingsDialog, MembersDialog, TaskDialog } from "./dialogs";
+import { LayoutsDialog } from "./LayoutsDialog";
 import type {
   AiInfo,
   AuditEventView,
   AiProposalView,
+  MemberLayoutView,
   MemberView,
   NodeSettingsRequest,
   RevisionView,
@@ -111,6 +113,9 @@ export function WorkspaceClient(props: WorkspaceProps) {
   const [isDesktop, setIsDesktop] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
+  const [layoutsOpen, setLayoutsOpen] = useState(false);
+  const [layouts, setLayouts] = useState<MemberLayoutView[] | null>(null);
+  const [layoutsLoading, setLayoutsLoading] = useState(false);
   const [taskDialog, setTaskDialog] = useState<TaskDialogState | null>(null);
   const [settingsRequest, setSettingsRequest] = useState<NodeSettingsRequest | null>(null);
   const [proposal, setProposal] = useState<AiProposalView | null>(null);
@@ -199,6 +204,50 @@ export function WorkspaceClient(props: WorkspaceProps) {
         router.refresh();
       } catch (error) {
         pushToast(error instanceof Error ? error.message : "Could not save that edit.", "error");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [appId, pushToast, router],
+  );
+
+  // Opening the picker fetches on demand: the roster of layouts is not needed to
+  // render the workspace, and it goes stale as teammates rearrange theirs.
+  const openLayouts = useCallback(async () => {
+    setLayoutsOpen(true);
+    setLayoutsLoading(true);
+    try {
+      const data = await request<{ layouts: MemberLayoutView[] }>(`/api/apps/${appId}/layouts`);
+      setLayouts(data.layouts);
+    } catch (error) {
+      setLayoutsOpen(false);
+      pushToast(error instanceof Error ? error.message : "Could not load layouts.", "error");
+    } finally {
+      setLayoutsLoading(false);
+    }
+  }, [appId, pushToast]);
+
+  const adoptLayout = useCallback(
+    async (layout: MemberLayoutView): Promise<string | null> => {
+      setBusy(true);
+      try {
+        const data = await request<{
+          document: InterfaceDocument;
+          warnings: string[];
+          label: string;
+        }>(`/api/apps/${appId}/layouts`, {
+          method: "POST",
+          body: JSON.stringify({ sourceUserId: layout.userId }),
+        });
+        setDocument(data.document);
+        setPreviewing(false);
+        setProposal(null);
+        setLayoutsOpen(false);
+        pushToast(data.label, "success");
+        router.refresh();
+        return null;
+      } catch (error) {
+        return error instanceof Error ? error.message : "Could not use that layout.";
       } finally {
         setBusy(false);
       }
@@ -676,6 +725,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
               navCollapsed: displayDocument.nav.collapsed,
             }}
             onAppearance={(operations, label) => void runVisualOps(operations, label)}
+            onOpenLayouts={() => void openLayouts()}
           />
 
           {previewing && proposal && (
@@ -858,6 +908,15 @@ export function WorkspaceClient(props: WorkspaceProps) {
         onClose={() => setMembersOpen(false)}
         onChangeRole={changeRole}
         onRemove={removeMember}
+      />
+
+      <LayoutsDialog
+        open={layoutsOpen}
+        layouts={layouts}
+        loading={layoutsLoading}
+        busy={busy}
+        onClose={() => setLayoutsOpen(false)}
+        onAdopt={adoptLayout}
       />
 
       <HistoryDrawer
