@@ -1,9 +1,9 @@
 # Start from a teammate's layout
 
 - **Date:** 2026-12-01
-- **Task:** T-041
+- **Task:** T-046
 - **Branch:** `agent/member-layouts`
-- **Decision:** ADR-26 in `ARCHITECTURE.md`
+- **Decision:** ADR-28 in `ARCHITECTURE.md`
 
 ## The problem
 
@@ -44,7 +44,7 @@ from `user_interfaces`, so the endpoint does not read whole documents to build t
   shared data stays where it was.
 - **`manual`, not a new kind.** `interface_revisions.kind` is pinned by a `CHECK` constraint; a
   sixth kind would need a migration to label history that nothing filters on. The label carries the
-  meaning (`agents/tasks.md`, ADR-26).
+  meaning (`agents/tasks.md`, ADR-28).
 - **Viewers may adopt.** It writes only their own interface, which invariant 7 already allows, so
   the route takes `requireAppAccess` rather than `canEdit`.
 

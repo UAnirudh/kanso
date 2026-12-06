@@ -274,7 +274,9 @@ test("application and interface lifecycle controls", async ({ browser }) => {
   await card.getByRole("button", { name: "Rename" }).click();
   await card.locator('input[name="name"]').fill("Renamed lifecycle app");
   await card.getByRole("button", { name: "Save name" }).click();
-  await expect(page.getByRole("link", { name: /Renamed lifecycle app/ })).toBeVisible();
+  // Anchored: the card now also holds an Export link whose name contains the app
+  // name, so an unanchored match is ambiguous.
+  await expect(page.getByRole("link", { name: /^Renamed lifecycle app/ })).toBeVisible();
 
   // And deleted, behind a two-step confirmation. The first click only arms the button,
   // so wait for the confirm state before submitting it.
@@ -373,6 +375,20 @@ test("identity, health and role boundaries are enforced server-side", async ({ b
   expect(exportedBody.records.length).toBeGreaterThan(0);
   expect(Object.keys(exportedBody.interface.pages).length).toBeGreaterThan(0);
 
+  // The export has a reader now: a viewer may download their own view but not
+  // import, because a restore inserts an application into the workspace.
+  const cannotImport = await secondPage.request.post(`/api/apps/import`, {
+    data: { payload: exportedBody },
+  });
+  expect(cannotImport.status()).toBe(403);
+
+  const restored = await page.request.post(`/api/apps/import`, {
+    data: { payload: exportedBody },
+  });
+  expect(restored.status()).toBe(201);
+  const restoredBody = (await restored.json()) as { appId: string; records: number };
+  expect(restoredBody.appId).not.toBe(appId);
+  expect(restoredBody.records).toBe(exportedBody.records.length);
   // Restoring is a write too, and the role check precedes the record lookup.
   const cannotRestore = await secondPage.request.post(
     `/api/apps/${appId}/records/rec_unknown/restore`,

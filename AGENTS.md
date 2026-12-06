@@ -49,7 +49,7 @@ npx playwright install chromium  # once per machine, before test:e2e
 
 npm run build && npm start       # production build + server
 npm run db:reset                 # delete the local DB (schema rebuilds on next request)
-node scripts/backup.mjs [dir]    # verified snapshot of the DB via VACUUM INTO (default backups/)
+npm run db:backup                # verified snapshot via VACUUM INTO (default backups/, or `-- <dir>`)
 node scripts/shots.mjs           # screenshot the running app into screenshots/ for visual QA
 ```
 
@@ -85,7 +85,7 @@ bash docker/smoke-test.sh        # build + volume + restart persistence check
 7. **Interfaces are per `(app, user)`.** Never write another user's document. A viewer may
    customize their own view but cannot write data. Borrowing a teammate's layout reads their
    document and writes *yours* through the ordinary save path (`adoptMemberLayout`); membership is the
-   authorization, the rows they point at are never copied, and the copy is a normal revision (ADR-26).
+   authorization, the rows they point at are never copied, and the copy is a normal revision (ADR-28).
 8. **History is append-only.** Undo and restore append a new revision (`undo` / `restore`); the
    current document and the newest revision are written in one transaction.
 9. **Secrets stay server-side.** `GROQ_API_KEY` is read only in server modules; never in a
@@ -126,6 +126,7 @@ lib/ai/                     provider (Groq adapter), prompt, local-planner (labe
 lib/repo/                   all SQL access: users, workspaces, apps, records, ai
 lib/services/generation.ts  constrained template generation
 lib/services/export.ts      per-app JSON export (kanso.export.v1), authorization included
+lib/services/import.ts      restore an export into a new application, sharing the app-create budget
 lib/db.ts                   connection, pragmas, migration runner
 lib/api.ts · lib/errors.ts  response envelope, HttpError, same-origin guard
 lib/identity.ts             guest/device identity (httpOnly cookie, no sign-in)

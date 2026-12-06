@@ -49,6 +49,25 @@ test("a hard load of the workspace URL renders the interface", async ({ page }) 
   await expect(page.getByText(PENDING_TEXT)).toHaveCount(0);
 });
 
+test("a browser without a cookie keeps the application it was linked to", async ({
+  browser,
+  page,
+}) => {
+  const appId = await generate(page);
+
+  // A private window, or a link pasted to someone new: no cookie, so the route hands the request
+  // to identity minting. That used to answer with the dashboard, which made a shared app link look
+  // broken; the path now rides through minting on `next`.
+  const context = await browser.newContext();
+  const fresh = await context.newPage();
+  await fresh.goto(`/apps/${appId}`);
+
+  await expect(fresh).toHaveURL(new RegExp(`/apps/${appId}$`));
+  await expect(fresh.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+
+  await context.close();
+});
+
 test("the workspace renders with JavaScript switched off", async ({ browser, page }) => {
   // The reveal script cannot run at all, which is the state the hidden document was
   // stuck in: no script can rescue the first paint, so everything a person needs

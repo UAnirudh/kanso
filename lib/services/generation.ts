@@ -31,11 +31,14 @@ function nodeIdFactory(): () => string {
  * quarter of an hour is generous for someone comparing a few templates and far
  * below what a script needs; the bucket is keyed by the identity that will own
  * the rows, not by network, because one office can share an address.
+ *
+ * Restoring an export creates an application too, so it spends this budget rather
+ * than opening a second, uncapped way into the same shared workspace.
  */
 const APP_CREATE_LIMIT = 5;
 const APP_CREATE_WINDOW_MS = 15 * 60 * 1000;
 
-function assertCanCreateApplication(userId: string): void {
+export function assertCanCreateApplication(userId: string): void {
   if (
     !consumeRateLimit(
       `app-create:${userId}`,

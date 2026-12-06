@@ -74,7 +74,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run test:e2e` | Playwright acceptance, axe accessibility and visual-regression suites, every page of both generated templates in both themes (starts its own server on :3100 with a fresh DB) |
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:reset` | Delete the local database (schema rebuilds on next request) |
-| `node scripts/backup.mjs [dir]` | Write a verified snapshot of the database to `backups/` (or `dir`) |
+| `npm run db:backup` | Write a verified snapshot of the database to `backups/` (append `-- <dir>` for another destination) |
 | `node scripts/shots.mjs` | Screenshot the running app to `screenshots/` for visual QA |
 | `node scripts/ai-provider-check.mjs` | Provider error-path check (uses an invalid key against a local server) |
 
@@ -105,7 +105,7 @@ automatically. Set `KANSO_E2E_DEPS` to put the prefix somewhere else.
    `GET /api/apps/<id>/layouts` lists the members who have opened that application and
    `POST` adopts one by member id. The copy is a new revision of the caller's own document (labelled
    `Started from <name>'s layout`), so it is undoable, viewers may use it, and the shared records are
-   never copied. There is no live link: the author's later edits do not follow (ADR-26).
+   never copied. There is no live link: the author's later edits do not follow (ADR-28).
 
 ## Project layout
 
@@ -309,9 +309,9 @@ users, applications, records and interfaces. It exits non-zero and prints the re
 fails, so a scripted backup fails loudly instead of leaving a file nobody can restore.
 
 ```bash
-node scripts/backup.mjs                    # → backups/kanso-20261201T024500Z.db
-node scripts/backup.mjs /mnt/backups       # any destination, e.g. the mounted Render disk or a share
-DATABASE_PATH=/var/data/kanso.db node scripts/backup.mjs /mnt/backups   # a container or Render shell
+npm run db:backup                          # → backups/kanso-20261201T024500Z.db
+npm run db:backup -- /mnt/backups          # any destination, e.g. the mounted Render disk or a share
+DATABASE_PATH=/var/data/kanso.db npm run db:backup -- /mnt/backups   # a container or Render shell
 ```
 
 Nothing schedules it: run it from cron, a systemd timer, or a step in your deploy pipeline, and
@@ -328,8 +328,8 @@ copy the files off the host. `backups/` is git-ignored.
 5. Start the app. It applies any migrations the snapshot predates; rows newer than the snapshot are
    gone — that is what restoring means.
 
-To get one application's data out as JSON instead, use the export route, which needs the caller's
-identity cookie like every other API route:
+To get one application's data out as JSON instead, click **Export** on its card on the dashboard,
+or use the export route, which needs the caller's identity cookie like every other API route:
 
 ```bash
 curl -b 'kanso_device=<id>' http://localhost:3000/api/apps/<appId>/export > app.json
@@ -339,6 +339,29 @@ It returns `kanso.export.v1`: the application, its pages, every task and note, *
 interface document, the generated base every member starts from, and the revision summaries. A
 teammate's layout is never in your export. It is a `Content-Disposition: attachment` download named
 after the application, and a viewer may export their view read-only.
+
+**Restoring an application from an export** creates a new application from the file; it never
+overwrites the one it came from. The ids inside belong to the exporting database, so pages, tasks,
+notes and the interface are written with new ones, the person importing becomes the author of
+every record, assignee ids from the old database are dropped, and the restored app starts with a
+single `init` revision. The exported base layout travels with the file, so the next member to open
+it starts from the arrangement that was exported.
+
+```bash
+jq -n --slurpfile file app.json '{payload: $file[0]}' > import.json
+curl -b 'kanso_device=<id>' -H 'content-type: application/json' \
+  --data @import.json http://localhost:3000/api/apps/import
+```
+
+It answers `201` with the new application's id, its page keys, the number of records and any
+repairs the interface needed. A viewer gets `403`, a malformed or oversized file `400` (six pages
+and 500 records at most), and a restore spends the same five-applications-per-fifteen-minutes
+budget as generating one.
+
+The dashboard exposes the same pair without a terminal: **Export** on an application card downloads
+the file (a viewer gets their own read-only view) and **Restore from file**, beside *Your
+applications*, posts the download back and opens the restored app. The recipe below is the scripted
+path, not the only one.
 
 Serverless platforms such as Vercel are still not suitable as-is: `better-sqlite3` needs a local
 writable file. Moving to Postgres first is the path (see ADR-1 — queries are confined to
@@ -357,7 +380,7 @@ live Groq completion (no key on this machine).
 ## Known limitations
 
 - **Single-node SQLite**: one writer, no horizontal scaling, and no managed backups —
-  `node scripts/backup.mjs` writes a verified snapshot, but nothing schedules it or stores it off
+  `npm run db:backup` writes a verified snapshot, but nothing schedules it or stores it off
   the host, and restoring is a manual file copy with the server stopped.
 - **Model path unverified end to end**: the Groq integration is implemented and its error path is
   exercised, but this environment has no `GROQ_API_KEY`, so the acceptance suite runs through the
@@ -367,7 +390,7 @@ live Groq completion (no key on this machine).
 - **No continuous learning**: personalization comes from explicit requests and saved versions only.
 - **Undo/restore** are snapshot-based; there is no operation-level redo stack or diff viewer.
 - **A borrowed layout is a copy, not a link**: starting from a teammate's arrangement does not follow
-  their later changes, and a member cannot save a layout to a shared gallery (ADR-26).
+  their later changes, and a member cannot save a layout to a shared gallery (ADR-28).
 - **Guests are still cheap identities.** Without signing in, every browser joins one shared
   workspace automatically, so anyone with the URL can read and edit the shared data, and clearing
   cookies starts a new guest identity. The device cookie is an identity, not an authentication

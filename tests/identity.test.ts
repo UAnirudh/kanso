@@ -15,11 +15,13 @@ process.env.DATABASE_PATH = path.join(directory, "test.db");
 
 let db: typeof import("@/lib/db");
 let guests: typeof import("@/lib/repo/guests");
+let identity: typeof import("@/lib/identity");
 let workspaces: typeof import("@/lib/repo/workspaces");
 
 beforeAll(async () => {
   db = await import("@/lib/db");
   guests = await import("@/lib/repo/guests");
+  identity = await import("@/lib/identity");
   workspaces = await import("@/lib/repo/workspaces");
 });
 
@@ -114,5 +116,27 @@ describe("guest identity and the shared workspace", () => {
       .prepare("SELECT email, password_hash AS passwordHash FROM users WHERE id = ?")
       .get(guest.id);
     expect(row).toEqual({ email: null, passwordHash: null });
+  });
+});
+
+describe("the path identity minting sends a browser back to", () => {
+  it("keeps a same-origin path intact", () => {
+    expect(identity.safeNextPath("/apps/app_abc")).toBe("/apps/app_abc");
+    expect(identity.safeNextPath("/apps/app_abc?page=board")).toBe("/apps/app_abc?page=board");
+  });
+
+  it("falls back to the dashboard for anything that would leave the origin", () => {
+    for (const value of [
+      null,
+      undefined,
+      "",
+      "dashboard",
+      "https://elsewhere.example/apps/x",
+      "//elsewhere.example/apps/x",
+      "/\\elsewhere.example",
+      "/apps/x\nlocation: //elsewhere.example",
+    ]) {
+      expect(identity.safeNextPath(value)).toBe(identity.DASHBOARD_PATH);
+    }
   });
 });

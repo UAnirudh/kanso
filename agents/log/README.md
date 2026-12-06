@@ -102,4 +102,8 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-01 | [Version history explains itself](2026-12-01-revision-diff.md) | T-039 |
 | 2026-12-01 | [The missing-app 404 is in the document, not only in the payload](2026-12-01-missing-app-404.md) | T-036 |
 | 2026-12-01 | [The board's ADR reference was wrong, and nothing read the prose](2026-12-01-adr-reference-guard.md) | T-040 |
-| 2026-12-01 | [Start from a teammate's layout](2026-12-01-member-layouts.md) | T-041 |
+| 2026-12-01 | [An export can be restored, not just downloaded](2026-12-01-app-import.md) | T-041 |
+| 2026-12-03 | [The verified backup gets the `npm run db:backup` alias](2026-12-03-db-backup-alias.md) | T-042 |
+| 2026-12-03 | [A forced `tar` major, written down instead of hidden](2026-12-03-tar-override.md) | T-044 |
+| 2026-12-04 | [The tester guide walked end to end; identity minting keeps the deep link](2026-12-04-tester-walkthrough.md) | T-045 |
+| 2026-12-06 | [Start from a teammate's layout](2026-12-06-member-layouts.md) | T-046 |

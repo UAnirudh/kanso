@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Check, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Download, Pencil, Plus, Sparkles, Trash2, Upload, X } from "lucide-react";
 import {
   createApplicationAction,
   createWorkspaceAction,
@@ -128,6 +129,90 @@ export function NewAppForm({
   );
 }
 
+/**
+ * The dashboard half of export/import. Both routes existed first, so recovery
+ * needed curl: the file could be taken but not handed back by the person who
+ * needed it. A successful restore opens the new application — that is where the
+ * person wants to be — and a failure stays in the row, next to the control that
+ * caused it. The input is a real file input inside its label, so it is reachable
+ * by keyboard and has an accessible name without a second control.
+ */
+export function RestoreExport({ canRestore }: { canRestore: boolean }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!canRestore) return null;
+
+  const restore = async (file: File) => {
+    setBusy(true);
+    setError(null);
+    try {
+      let payload: unknown;
+      try {
+        payload = JSON.parse(await file.text());
+      } catch {
+        setError("That file is not JSON.");
+        return;
+      }
+
+      const response = await fetch("/api/apps/import", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ payload }),
+      });
+      const body = (await response.json().catch(() => null)) as
+        | { appId?: string; error?: string }
+        | null;
+      if (!response.ok || !body?.appId) {
+        setError(body?.error ?? "The file could not be restored.");
+        return;
+      }
+
+      router.push(`/apps/${body.appId}`);
+      router.refresh();
+    } catch {
+      setError("The file could not be restored. Check the connection and try again.");
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <label
+        className={`btn btn-secondary btn-sm ${
+          busy ? "pointer-events-none opacity-60" : "cursor-pointer"
+        }`}
+      >
+        <Upload size={12} aria-hidden />
+        {busy ? "Restoring…" : "Restore from file"}
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          className="sr-only"
+          disabled={busy}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void restore(file);
+          }}
+        />
+      </label>
+      {error && (
+        <p
+          role="alert"
+          className="max-w-[260px] text-right text-[11px] leading-relaxed text-red-300"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function AppCardActions({
   appId,
   appName,
@@ -146,7 +231,27 @@ export function AppCardActions({
     if (renameState.ok) setRenaming(false);
   }, [renameState]);
 
-  if (!canManage) return null;
+  // A viewer cannot manage the application but can still take their read-only
+  // view with them, which is the whole point of an export.
+  const exportLink = (
+    <a
+      href={`/api/apps/${appId}/export`}
+      download
+      className="btn btn-ghost btn-sm"
+      aria-label={`Export ${appName}`}
+    >
+      <Download size={11} aria-hidden />
+      Export
+    </a>
+  );
+
+  if (!canManage) {
+    return (
+      <div className="flex items-center gap-1.5 border-t border-[#16191e] px-4 py-2">
+        {exportLink}
+      </div>
+    );
+  }
 
   if (renaming) {
     return (
@@ -193,6 +298,7 @@ export function AppCardActions({
   return (
     <form action={deleteAction} className="flex items-center gap-1.5 border-t border-[#16191e] px-4 py-2">
       <input type="hidden" name="appId" value={appId} />
+      {exportLink}
       <button
         type="button"
         className="btn btn-ghost btn-sm"

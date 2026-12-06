@@ -70,7 +70,7 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 - [x] Undo (previous snapshot as new revision) and restore (any snapshot as new revision).
 - [x] History drawer with per-version restore; isolation verified in the acceptance test.
 - [x] Start from another member's layout: the picker lists members who have opened the app and the
-      copy is a new revision of the caller's own interface (2026-12-01, ADR-26).
+      copy is a new revision of the caller's own interface (2026-12-06, ADR-28).
 
 ## Phase 8 — Application generation
 

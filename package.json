@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
     "db:reset": "node scripts/reset.mjs",
+    "db:backup": "node scripts/backup.mjs",
     "e2e:server": "node scripts/reset.mjs && node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\" && next dev -p 3100",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -28,7 +29,8 @@
   },
   "overrides": {
     "postcss": "8.5.33",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "tar": "^8.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
