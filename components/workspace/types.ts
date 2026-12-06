@@ -69,6 +69,13 @@ export interface MemberView {
   createdAt: string;
 }
 
+export interface MemberLayoutView {
+  userId: string;
+  name: string;
+  updatedAt: string;
+  components: number;
+}
+
 export type ToastTone = "info" | "error" | "success";
 
 export interface ToastState {

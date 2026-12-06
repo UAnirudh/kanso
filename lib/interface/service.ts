@@ -1,4 +1,6 @@
 import { getPages, type AppAccess } from "../repo/apps";
+import { getMembership, listMembers } from "../repo/workspaces";
+import { HttpError } from "../errors";
 import type { InterfaceOperation } from "./operations";
 import {
   applyOperations,
@@ -9,6 +11,7 @@ import {
 import {
   createUserInterface,
   getRevision,
+  listAppLayouts,
   listRevisions,
   previousRevisionDocument,
   readBaseDocument,
@@ -187,4 +190,76 @@ export function interfaceHistory(access: AppAccess, userId: string) {
       changes: previous ? diffDocuments(previous, documents[index]!, pages) : [],
     };
   });
+}
+
+export interface MemberLayoutView {
+  userId: string;
+  name: string;
+  updatedAt: string;
+  /** Components across every page, so the picker says what is being adopted. */
+  components: number;
+}
+
+/**
+ * The layouts a member could start from: everyone else in this workspace who has
+ * opened this application. Membership is the authorization — a person outside
+ * the workspace is not listed, and `adoptMemberLayout` refuses them by id too
+ * rather than trusting that a picker never showed the row.
+ */
+export function listMemberLayouts(access: AppAccess, userId: string): MemberLayoutView[] {
+  const names = new Map(listMembers(access.workspace.id).map((member) => [member.userId, member.name]));
+
+  return listAppLayouts(access.app.id).flatMap((row) => {
+    if (row.userId === userId) return [];
+    const name = names.get(row.userId);
+    if (!name) return [];
+    const document = readUserInterfaceDocument(access.app.id, row.userId);
+    const components = document
+      ? Object.values(document.pages).reduce((total, page) => total + page.components.length, 0)
+      : 0;
+    return [{ userId: row.userId, name, updatedAt: row.updatedAt, components }];
+  });
+}
+
+/**
+ * Adopts a teammate's arrangement as this user's own. The data is untouched: a
+ * document holds component choices and the queries they read, so adopting one is
+ * a new revision of *your* interface, not a write to theirs, and it stays
+ * undoable and restorable like any other change. `manual` is the kind because
+ * the revision vocabulary is pinned by a CHECK constraint; a new `adopt` kind
+ * would need a migration for a label nobody filters on (ADR-26).
+ */
+export function adoptMemberLayout(input: {
+  access: AppAccess;
+  userId: string;
+  sourceUserId: string;
+}): SaveResult & { label: string } {
+  if (input.sourceUserId === input.userId) {
+    throw new HttpError(400, "That is your own layout.");
+  }
+  // Membership first: a layout id from another workspace must not resolve even
+  // if a caller guesses one.
+  const membership = getMembership(input.access.workspace.id, input.sourceUserId);
+  if (!membership) {
+    throw new HttpError(404, "That browser is not a member of this workspace.");
+  }
+  const source = readUserInterfaceDocument(input.access.app.id, input.sourceUserId);
+  if (!source) {
+    throw new HttpError(404, "That member has not opened this application yet.");
+  }
+  const name =
+    listMembers(input.access.workspace.id).find((member) => member.userId === input.sourceUserId)
+      ?.name ?? "a teammate";
+
+  const label = `Started from ${name}'s layout`;
+  return {
+    ...saveInterface({
+      access: input.access,
+      userId: input.userId,
+      document: source,
+      kind: "manual",
+      label,
+    }),
+    label,
+  };
 }
