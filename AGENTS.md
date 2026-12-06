@@ -83,7 +83,9 @@ bash docker/smoke-test.sh        # build + volume + restart persistence check
 6. **Every mutating API route** uses `withApi` (safe error envelope), `assertSameOrigin`,
    `readJson(request, schema)` (Zod) and returns `cache-control: no-store` via `json()`.
 7. **Interfaces are per `(app, user)`.** Never write another user's document. A viewer may
-   customize their own view but cannot write data.
+   customize their own view but cannot write data. Borrowing a teammate's layout reads their
+   document and writes *yours* through the ordinary save path (`adoptMemberLayout`); membership is the
+   authorization, the rows they point at are never copied, and the copy is a normal revision (ADR-28).
 8. **History is append-only.** Undo and restore append a new revision (`undo` / `restore`); the
    current document and the newest revision are written in one transaction.
 9. **Secrets stay server-side.** `GROQ_API_KEY` is read only in server modules; never in a

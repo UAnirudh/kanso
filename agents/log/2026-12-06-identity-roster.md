@@ -2,7 +2,7 @@
 
 - Date: 2026-12-06
 - Agent: codebuff
-- Task: T-046
+- Task: T-047
 - Branch: `agent/identity-roster-names`
 
 ## Goal

@@ -69,6 +69,8 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 - [x] Revision kinds `init | ai | manual | restore | undo`, labels, full snapshots, operations.
 - [x] Undo (previous snapshot as new revision) and restore (any snapshot as new revision).
 - [x] History drawer with per-version restore; isolation verified in the acceptance test.
+- [x] Start from another member's layout: the picker lists members who have opened the app and the
+      copy is a new revision of the caller's own interface (2026-12-06, ADR-28).
 
 ## Phase 8 — Application generation
 
@@ -114,9 +116,9 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
    than transport-only.
 2. **Postgres migration + hosted deployment**, with documents in `jsonb`, revision diffs instead
    of snapshots, and per-workspace AI budget caps.
-3. **Deeper personalization controls**: drag-and-drop on the canvas, per-page saved presets,
-   a "start from another member's layout" flow, and a proposal diff view before apply
-   (component-level diff shipped 2026-12-01; the rest is still future work).
+3. **Deeper personalization controls**: drag-and-drop on the canvas and per-page saved presets
+   (component-level diff and "start from another member's layout" shipped 2026-12-01; the rest is
+   still future work).
 
 ## Backlog after that
 
