@@ -576,6 +576,24 @@ is decided before the cookie read, so a dead link does not mint an identity firs
 recorded rather than hidden: when Next renders `notFound()` into the document, this route should go
 back to `notFound()` and the hop should go with it.
 
+**ADR-26 — A layout can be borrowed from a teammate, as a new version of your own.** Every browser
+forks the generated layout the first time it opens an application, so a workspace's accumulated
+taste — the board moved beside the chart, the density the team settled on — could never be handed to
+the next person: the only paths were to describe the arrangement to the assistant again or to send
+screenshots. Borrowing is now a revision of the caller's interface: the server reads the source
+document by member id, checks that the source is a member of the same workspace, and writes it
+through the ordinary save path with the label `Started from <name>'s layout`. Rejected: copying on
+first open (it takes an arrangement nobody offered), a separate `layouts` table (a second object to
+version, keyed to the same documents), and restoring the source's row (it would put another person's
+history into yours, and the history is per-user by construction). Three consequences are deliberate.
+There is no live link — the author's later edits do not follow — because a layout that changes under
+you is not a starting point but a shared document. What moves is the document only: components,
+props, theme, density and nav, all of which name the queries they read rather than copying rows, so
+the shared data is untouched and the copy is not a data export. And it is an ordinary `manual`
+revision rather than a new kind: the revision vocabulary is pinned by a `CHECK` constraint, and a
+sixth kind would need a migration to label history nobody filters on. A viewer may adopt one, because
+it writes only their own interface.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)

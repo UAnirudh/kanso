@@ -259,6 +259,19 @@ export function previousRevisionDocument(
   return JSON.parse(rows[1]!.document) as InterfaceDocument;
 }
 
+/**
+ * Who has a saved interface for this app, newest first. Layout sharing reads a
+ * teammate's arrangement; it never copies their records, because the document
+ * describes components and the data they read, not the rows themselves.
+ */
+export function listAppLayouts(appId: string): Array<{ userId: string; updatedAt: string }> {
+  return getDb()
+    .prepare(
+      "SELECT user_id AS userId, updated_at AS updatedAt FROM user_interfaces WHERE app_id = ? ORDER BY updated_at DESC",
+    )
+    .all(appId) as Array<{ userId: string; updatedAt: string }>;
+}
+
 export function replaceNode(page: PageSurface, node: InterfaceNode): void {
   const index = page.components.findIndex((candidate) => candidate.id === node.id);
   if (index >= 0) page.components[index] = node;

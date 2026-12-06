@@ -42,6 +42,7 @@ export function TopBar({
   busy,
   appearance,
   onAppearance,
+  onOpenLayouts,
 }: {
   appName: string;
   pageTitle: string;
@@ -55,6 +56,7 @@ export function TopBar({
   busy: boolean;
   appearance: AppearanceState;
   onAppearance: (operations: InterfaceOperation[], label: string) => void;
+  onOpenLayouts: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -218,6 +220,17 @@ export function TopBar({
                     </button>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenLayouts();
+                  }}
+                  className="mt-3 w-full rounded-[6px] border border-[#262a32] px-2 py-1.5 text-left text-[11.5px] text-[#9a9da8] transition-colors hover:text-[#e8e9ee]"
+                >
+                  Start from a teammate&apos;s layout
+                </button>
 
                 <p className="mt-3 border-t border-[#1c1f25] pt-2 text-[10px] leading-relaxed text-[#8a8d98]">
                   These edits are versioned like any other change and only affect your interface.

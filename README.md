@@ -101,6 +101,11 @@ automatically. Set `KANSO_E2E_DEPS` to put the prefix somewhere else.
    components are listed before Apply.
 6. **Storage** — one document per `(app, user)` plus append-only revisions; undo and restore are
    new revisions, so recovery is itself recoverable.
+7. **Borrowing a layout** — a new member no longer has to start from the generated default:
+   `GET /api/apps/<id>/layouts` lists the members who have opened that application and
+   `POST` adopts one by member id. The copy is a new revision of the caller's own document (labelled
+   `Started from <name>'s layout`), so it is undoable, viewers may use it, and the shared records are
+   never copied. There is no live link: the author's later edits do not follow (ADR-26).
 
 ## Project layout
 
@@ -361,6 +366,8 @@ live Groq completion (no key on this machine).
   software generation.
 - **No continuous learning**: personalization comes from explicit requests and saved versions only.
 - **Undo/restore** are snapshot-based; there is no operation-level redo stack or diff viewer.
+- **A borrowed layout is a copy, not a link**: starting from a teammate's arrangement does not follow
+  their later changes, and a member cannot save a layout to a shared gallery (ADR-26).
 - **Guests are still cheap identities.** Without signing in, every browser joins one shared
   workspace automatically, so anyone with the URL can read and edit the shared data, and clearing
   cookies starts a new guest identity. The device cookie is an identity, not an authentication
