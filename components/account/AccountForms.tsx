@@ -26,7 +26,7 @@ function Error({ state }: { state: FormState }) {
   ) : null;
 }
 
-export function SignUpForm({ defaultName }: { defaultName?: string }) {
+export function SignUpForm() {
   const [state, action] = useActionState(signUpAction, {} as FormState);
 
   return (
@@ -38,7 +38,6 @@ export function SignUpForm({ defaultName }: { defaultName?: string }) {
         id="signup-name"
         name="name"
         className="field"
-        defaultValue={defaultName}
         maxLength={60}
         autoComplete="name"
         placeholder="Your name"

@@ -22,7 +22,10 @@ export default async function DashboardPage() {
   // so the restore control is only offered where it can succeed.
   const canRestore = workspaces.some((workspace) => workspace.role !== "viewer");
   const provider = providerInfo();
-  const firstName = guest.name.split(/\s+/)[0] ?? guest.name;
+  const firstName = guest.name.trim().split(" ")[0] || guest.name;
+  // A name derived from an email local part is lower-case ("audit"), which reads
+  // wrong at the start of a sentence.
+  const greeting = firstName.charAt(0).toUpperCase() + firstName.slice(1);
 
   return (
     <div className="min-h-dvh">
@@ -84,7 +87,7 @@ export default async function DashboardPage() {
               Workspace
             </p>
             <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.02em]">
-              {firstName}, here is what you can shape.
+              {greeting}, here is what you can shape.
             </h1>
             <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-[#82858f]">
               Generate an application, then ask the assistant to reorganise it. Every change is

@@ -7,9 +7,35 @@ export interface Guest {
   name: string;
 }
 
-/** Human-readable, stable and unique enough to tell two browsers apart. */
+/** The name a browser is minted with: readable, stable for one device id, and
+ * recognisably a placeholder rather than a person's name. */
 export function guestName(deviceId: string): string {
   return `Guest ${deviceId.slice(0, 4).toUpperCase()}`;
+}
+
+/**
+ * True for a name Kanso minted for a browser, including the disambiguated
+ * `Guest ABCD (2)` form. A placeholder is not a person's name: it must not
+ * survive into an account or prefill a name field.
+ */
+export function isGuestName(name: string | null | undefined): boolean {
+  return Boolean(name && /^Guest [0-9A-F]{4}( \(\d+\))?$/.test(name));
+}
+
+/**
+ * Signing out mints a fresh guest from the same device id (claiming cleared the
+ * row's `device_id`, not the cookie), so the plain name is already taken and the
+ * roster would show two identical "Guest ABCD" rows an admin cannot tell apart.
+ */
+function uniqueGuestName(deviceId: string): string {
+  const base = guestName(deviceId);
+  const taken = getDb().prepare("SELECT 1 FROM users WHERE name = ?");
+  if (!taken.get(base)) return base;
+  for (let suffix = 2; suffix <= 99; suffix += 1) {
+    const candidate = `${base} (${suffix})`;
+    if (!taken.get(candidate)) return candidate;
+  }
+  return `${base} ${Date.now().toString(36).toUpperCase()}`;
 }
 
 /** The name to snapshot into an audit event; a removed guest keeps the row it wrote. */
@@ -46,7 +72,7 @@ export function resolveGuest(deviceId: string): Guest {
     if (raced) return raced;
 
     const now = nowIso();
-    const guest: Guest = { id: newId("usr"), name: guestName(deviceId) };
+    const guest: Guest = { id: newId("usr"), name: uniqueGuestName(deviceId) };
     getDb()
       .prepare("INSERT INTO users (id, name, created_at, device_id) VALUES (?, ?, ?, ?)")
       .run(guest.id, guest.name, now, deviceId);

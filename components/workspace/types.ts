@@ -65,6 +65,7 @@ export interface AuditEventView {
 export interface MemberView {
   userId: string;
   name: string;
+  email: string | null;
   role: Role;
   createdAt: string;
 }

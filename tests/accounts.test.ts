@@ -123,6 +123,71 @@ describe("claiming a guest identity", () => {
     expect(workspaces.getMembership(workspaceId, account.id)).toBe("admin");
     expect(accounts.authenticate("fresh@example.com", "a fresh password")?.id).toBe(account.id);
   });
+  it("replaces the guest placeholder with a name from the email", () => {
+    const guest = guests.resolveGuest(device("c"));
+    expect(guests.isGuestName(guest.name)).toBe(true);
+
+    const account = accounts.claimAccount({
+      userId: guest.id,
+      email: "quiet.person@example.com",
+      password: "another good password",
+    });
+
+    // "Guest CCCC" named one browser; it must not become the person's name.
+    expect(account.name).toBe("quiet person");
+    expect(guests.isGuestName(account.name)).toBe(false);
+  });
+
+  it("gives a signed-out browser a guest row the roster tells apart", () => {
+    const browser = device("d");
+    const first = guests.resolveGuest(browser);
+    expect(first.name).toBe("Guest DDDD");
+
+    const account = accounts.claimAccount({
+      userId: first.id,
+      email: "signed.out@example.com",
+      password: "another good password",
+    });
+    expect(guests.isGuestName(account.name)).toBe(false);
+
+    // The same browser, its cookie intact but its row claimed: this is the guest
+    // minted after sign-out. The account and the guest share a device id, so the
+    // roster must not show two rows an admin cannot tell apart.
+    const replacement = guests.resolveGuest(browser);
+    expect(replacement.id).not.toBe(first.id);
+    expect(guests.isGuestName(replacement.name)).toBe(true);
+
+    const names = workspaces.listMembers(workspaceId).map((member) => member.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("disambiguates two browsers whose device ids share a prefix", () => {
+    const first = guests.resolveGuest("abcd" + "1".repeat(28));
+    const second = guests.resolveGuest("abcd" + "2".repeat(28));
+    expect(first.name).toBe("Guest ABCD");
+    expect(second.name).toBe("Guest ABCD (2)");
+    expect(second.id).not.toBe(first.id);
+  });
+
+  it("tells an account apart from a browser in the roster", () => {
+    const guest = guests.resolveGuest(device("e"));
+    const account = accounts.claimAccount({
+      userId: guest.id,
+      email: "on.the.roster@example.com",
+      password: "another good password",
+    });
+
+    const row = workspaces
+      .listMembers(workspaceId)
+      .find((member) => member.userId === account.id);
+    expect(row?.email).toBe("on.the.roster@example.com");
+
+    const browser = guests.resolveGuest(device("f"));
+    const guestRow = workspaces
+      .listMembers(workspaceId)
+      .find((member) => member.userId === browser.id);
+    expect(guestRow?.email).toBeNull();
+  });
 });
 
 describe("credential attempt budgets", () => {
