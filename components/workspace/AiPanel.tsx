@@ -70,8 +70,6 @@ export function AiPanel({
     onSubmit(prompt);
   };
 
-  const modelLabel = ai.kind === "model" ? ai.model : "rule planner";
-
   return (
     <div className="flex h-full min-h-0 flex-col border-l border-[#1c1f25] bg-[#0b0c0f]">
       <header className="flex h-[46px] shrink-0 items-center justify-between gap-2 border-b border-[#16191e] px-3">
@@ -81,9 +79,7 @@ export function AiPanel({
           </span>
           <div className="min-w-0">
             <p className="truncate text-[12px] font-semibold text-[#e8e9ee]">Interface assistant</p>
-            <p className="truncate text-[10px] text-[#7f828d]">
-              {ai.kind === "model" ? `Groq · ${modelLabel}` : "Local planner · no API key"}
-            </p>
+            <p className="truncate text-[10px] text-[#7f828d]">{providerLabel(ai)}</p>
           </div>
         </div>
         <button
