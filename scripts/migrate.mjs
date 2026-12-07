@@ -39,12 +39,24 @@ const untilArg = process.argv.slice(2).find((arg) => arg.startsWith("--until="))
 const until = untilArg?.slice("--until=".length).trim() || null;
 let files = all;
 if (until) {
-  const end = all.findIndex((name) => name.startsWith(until));
-  if (end === -1) {
+  // A number is not always one file: `0004_accounts.sql` and
+  // `0004_ai_requests_created_at.sql` share a prefix, so a plain startsWith would
+  // stop at whichever sorts first and make the upgrade baseline silently the
+  // wrong schema. Accept a number that matches exactly one file, or a full stem.
+  const matches = all.filter(
+    (name) =>
+      name === `${until}.sql` || name.startsWith(`${until}.`) || name.startsWith(`${until}_`),
+  );
+  if (matches.length === 0) {
     console.error(`No migration matches --until=${until}.`);
     process.exit(1);
   }
-  files = all.slice(0, end + 1);
+  if (matches.length > 1) {
+    console.error(`--until=${until} matches ${matches.length} migrations: ${matches.join(", ")}.`);
+    console.error("Pass the full filename stem, e.g. --until=0004_accounts.");
+    process.exit(1);
+  }
+  files = all.slice(0, all.indexOf(matches[0]) + 1);
 }
 
 // Table rebuilds need foreign-key enforcement off (the pragma is a no-op inside a
