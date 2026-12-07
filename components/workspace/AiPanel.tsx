@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowUp, Check, Eye, Sparkles, Wand2, X } from "lucide-react";
+import { providerLabel } from "@/lib/ai/provider";
 import { operationLabel } from "@/lib/interface/templates";
 import type { DocumentChange } from "@/lib/interface/diff";
 import type { AiInfo, AiProposalView } from "./types";
@@ -69,8 +70,6 @@ export function AiPanel({
     onSubmit(prompt);
   };
 
-  const modelLabel = ai.kind === "model" ? ai.model : "rule planner";
-
   return (
     <div className="flex h-full min-h-0 flex-col border-l border-[#1c1f25] bg-[#0b0c0f]">
       <header className="flex h-[46px] shrink-0 items-center justify-between gap-2 border-b border-[#16191e] px-3">
@@ -81,7 +80,7 @@ export function AiPanel({
           <div className="min-w-0">
             <p className="truncate text-[12px] font-semibold text-[#e8e9ee]">Interface assistant</p>
             <p className="truncate text-[10px] text-[#7f828d]">
-              {ai.kind === "model" ? `Groq · ${modelLabel}` : "Local planner · no API key"}
+              {providerLabel(ai)}
             </p>
           </div>
         </div>
@@ -104,8 +103,8 @@ export function AiPanel({
                 never data or permissions.
               </p>
               <p className="mt-2 text-[11px] leading-relaxed text-[#8a8d98]">
-                Every proposal is validated against the component schema and previewed before it
-                touches your interface. You can undo it or restore any earlier version.
+                Every proposal is previewed before it touches your interface, and you can undo it or
+                restore any earlier version.
               </p>
             </div>
             <div>
