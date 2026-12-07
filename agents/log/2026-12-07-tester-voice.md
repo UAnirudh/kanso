@@ -1,6 +1,6 @@
 # One voice for the assistant: the copy a tester can actually see
 
-2026-12-07 · `agent/tester-voice` · T-052
+2026-12-07 · `agent/tester-voice` · T-053
 
 ## Why
 
