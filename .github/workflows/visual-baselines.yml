@@ -1,0 +1,50 @@
+# Visual baselines can only be rendered by the pinned Playwright image, and the gate compares
+# linux/amd64 pixels while this project is developed on an arm64 host. A UI change that moves
+# pixels therefore cannot regenerate its own snapshots locally (T-049 stopped short of the
+# assistant copy for exactly this reason).
+#
+# Label a pull request `refresh-baselines` and this job re-renders the snapshots inside the same
+# image `playwright acceptance` compares against, then uploads the folder to commit on the branch.
+# It is deliberately not a required check and it never compares: it writes. A red result means the
+# render itself failed, not that the layout changed. `playwright acceptance` stays the gate.
+name: Refresh visual baselines
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.event.label.name == 'refresh-baselines'
+    name: re-render visual baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # The label is added to a commit that is already pushed, so check that commit out rather
+      # than the merge ref the comparison jobs use: the artifact is committed back to the branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright test e2e/visual.spec.ts --update-snapshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: e2e/visual.spec.ts-snapshots
+          retention-days: 7
+          if-no-files-found: error

@@ -26,6 +26,9 @@ import { generateWorkspace, openPage, switchTheme } from "./workspace";
  *
  * Regenerate (inside the pinned image, after an intentional UI change):
  *   npx playwright test e2e/visual.spec.ts --update-snapshots
+ * On a host that is not linux/amd64, label the pull request `refresh-baselines` instead:
+ * `.github/workflows/visual-baselines.yml` re-renders them in that image and uploads the
+ * folder as an artifact (see AGENTS.md §7).
  */
 
 /**
