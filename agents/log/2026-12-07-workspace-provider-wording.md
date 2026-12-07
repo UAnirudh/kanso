@@ -2,7 +2,7 @@
 
 - Date: 2026-12-07
 - Agent: Buffy (Codebuff)
-- Task: T-050
+- Task: T-051
 - Branch: `agent/workspace-provider-wording`
 
 ## Goal
