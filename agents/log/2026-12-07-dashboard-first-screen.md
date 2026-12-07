@@ -43,3 +43,20 @@ ways across four files, one of which named `GROQ_API_KEY` and `.env.local` to a 
 ## Next action
 
 Merge after the five required contexts are green, then point the tester guide at the new wording.
+## Adjustment before merge (recorded, not rewritten)
+
+The first push changed the workspace assistant panel too (`AiPanel.tsx` header and proposal
+footer) and the local planner's proposal message. That is the one surface the visual gate
+photographs: `project-overview-light` failed on CI with 186 differing pixels, which is the
+subtitle text I had changed.
+
+Regenerating the baseline here is not possible: Docker on this machine reports
+`Architecture: aarch64` while the baselines are rendered by the `linux/amd64` pinned image, and
+the amd64 Node 22 cannot run under the emulation available (`qemu-x86_64: Could not open
+/lib64/ld-linux-x86-64.so.2`). Shipping re-baselined pixels I could not compare would weaken the
+gate instead of passing it honestly.
+
+So `components/workspace/AiPanel.tsx` and `lib/ai/local-planner.ts` are byte-identical to `main`
+again, and the wording helper is used by the surfaces that are not photographed: dashboard,
+metrics and sign-in. The workspace panel keeping "Local planner · no API key" is a recorded
+follow-up, not a silent omission.
