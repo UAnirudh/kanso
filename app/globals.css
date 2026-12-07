@@ -750,6 +750,35 @@ select.s-input {
   bottom: 0;
   transform: translate(-50%, 22px);
 }
+/* A phone gives each day about 30 px, where a chip's label fits one letter and
+   an ellipsis — noise, not a title (measured at 320 and 390 px, 2026-12-07).
+   Below 480 px the chip becomes a dot: the cell still shows how many tasks the
+   day holds, tapping one still opens it, and the button keeps its whole title
+   as the accessible name. Desktop and tablet widths are unchanged. */
+@media (max-width: 480px) {
+  .cal-task {
+    width: 7px;
+    height: 7px;
+    min-height: 0;
+    flex: none;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--s-accent);
+  }
+  .cal-task-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* "+2 more" is wider than the cell; the count alone still reads. */
+  .cal-more-word {
+    display: none;
+  }
+}
 
 }
 
