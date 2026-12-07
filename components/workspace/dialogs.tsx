@@ -444,11 +444,13 @@ export function MembersDialog({
   open,
   members,
   audit,
+  youId,
   canManage,
   busy,
   onClose,
   onChangeRole,
   onRemove,
+  onRename,
 }: {
   open: boolean;
   members: MemberView[];
@@ -456,10 +458,24 @@ export function MembersDialog({
   canManage: boolean;
   busy: boolean;
   onClose: () => void;
+  youId: string;
   onChangeRole: (userId: string, role: Role) => Promise<string | null>;
   onRemove: (userId: string) => Promise<string | null>;
+  onRename: (name: string) => Promise<string | null>;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const currentName = members.find((member) => member.userId === youId)?.name ?? "";
+  const [draftName, setDraftName] = useState(currentName);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+
+  // The roster arrives with the page, so the field follows the caller's own row
+  // when a save or a teammate's change re-renders the dialog.
+  useEffect(() => {
+    if (!open) return;
+    setDraftName(currentName);
+    setRenameError(null);
+  }, [open, currentName]);
 
   return (
     <Modal
@@ -468,11 +484,63 @@ export function MembersDialog({
       title="Workspace members"
       description="Every browser that opens Kanso joins this workspace automatically. Data is shared; each browser keeps its own interface."
     >
+      <form
+        className="mb-3 rounded-[8px] border border-[#1c1f25] bg-[#0d0f13] p-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setRenaming(true);
+          setRenameError(await onRename(draftName));
+          setRenaming(false);
+        }}
+      >
+        <label className="label" htmlFor="member-name">
+          Your name
+        </label>
+        <p className="mb-2 text-[11px] leading-relaxed text-[#8a8d98]">
+          Shown to teammates in this roster, the layout picker and the activity feed. It is a
+          label, not a sign-in.
+        </p>
+        <div className="flex items-center gap-2">
+          <input
+            id="member-name"
+            className="field"
+            value={draftName}
+            maxLength={40}
+            onChange={(event) => setDraftName(event.target.value)}
+            disabled={renaming}
+            autoComplete="nickname"
+          />
+          <button
+            type="submit"
+            className="btn btn-secondary btn-sm shrink-0"
+            disabled={renaming || !draftName.trim() || draftName === currentName}
+          >
+            {renaming ? "Saving…" : "Save name"}
+          </button>
+        </div>
+        {renameError && (
+          <p role="alert" className="mt-2 text-[12px] text-red-300">
+            {renameError}
+          </p>
+        )}
+      </form>
+
+      {/* The roster grows with every browser that opens the workspace, so it scrolls
+          inside its own box: a long list must not push the name field above the
+          top of the viewport, where a centred modal cannot scroll back to it. */}
+      <div className="-mx-1 max-h-[38vh] overflow-y-auto px-1">
       <ul aria-label="Workspace members" className="divide-y divide-[#16191e]">
         {members.map((member) => (
           <li key={member.userId} className="flex items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
-              <p className="truncate text-[12.5px] text-[#e8e9ee]">{member.name}</p>
+              <p className="truncate text-[12.5px] text-[#e8e9ee]">
+                {member.name}
+                {member.userId === youId && (
+                  <span className="ml-1.5 rounded-full border border-[#8b7cf8]/40 bg-[#8b7cf8]/10 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#c4baff]">
+                    You
+                  </span>
+                )}
+              </p>
               <p className="truncate text-[11px] text-[#8a8d98]">
                 {member.role === "owner" ? "Created this workspace" : "Joined from another browser"}
               </p>
@@ -518,6 +586,7 @@ export function MembersDialog({
           </li>
         ))}
       </ul>
+      </div>
 
       {canManage && (
         <section
@@ -566,9 +635,9 @@ export function MembersDialog({
         always private to the browser making it.
       </p>
       <p className="mt-2 text-[11px] leading-relaxed text-[#7f828d]">
-        There is no sign-in yet, so a guest name identifies a browser rather than a verified
-        person, and clearing this browser&apos;s cookies starts a new guest. No browser owns the
-        shared workspace, so a new guest can still manage it and remove the stale row.
+        A name labels a browser or an account, not a verified person: anyone here can choose how
+        theirs reads, and clearing this browser&apos;s cookies starts a new guest. No browser owns
+        the shared workspace, so a new guest can still manage it and remove the stale row.
       </p>
     </Modal>
   );

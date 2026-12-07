@@ -107,3 +107,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-03 | [A forced `tar` major, written down instead of hidden](2026-12-03-tar-override.md) | T-044 |
 | 2026-12-04 | [The tester guide walked end to end; identity minting keeps the deep link](2026-12-04-tester-walkthrough.md) | T-045 |
 | 2026-12-06 | [Start from a teammate's layout](2026-12-06-member-layouts.md) | T-046 |
+| 2026-12-07 | [A member's name is their own label](2026-12-07-display-names.md) | T-047 |

@@ -41,6 +41,8 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 - [x] Application generation from two constrained templates with seeded tasks and notes.
 - [x] Task/note CRUD API with role enforcement and validation.
 - [x] Member management API (change role, remove); guests join the shared workspace automatically.
+- [x] A member names themselves: `PATCH /api/me` rewrites only the caller's own `users.name`
+      (normalized, 1–40 characters) and the roster marks their row `You` (2026-12-07, ADR-29).
 
 ## Phase 5 — Interface rendering engine
 

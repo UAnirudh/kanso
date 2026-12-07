@@ -125,6 +125,9 @@ export function WorkspaceClient(props: WorkspaceProps) {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  // The shell and the roster read the server's name; holding it here lets a
+  // rename show up before the refreshed page arrives.
+  const [displayName, setDisplayName] = useState(props.user.name);
 
   useEffect(() => {
     setDocument(props.initialDocument);
@@ -149,6 +152,10 @@ export function WorkspaceClient(props: WorkspaceProps) {
   useEffect(() => {
     setHistory(props.initialHistory);
   }, [props.initialHistory]);
+
+  useEffect(() => {
+    setDisplayName(props.user.name);
+  }, [props.user.name]);
 
   useEffect(() => {
     if (!aiBusy) {
@@ -554,6 +561,26 @@ export function WorkspaceClient(props: WorkspaceProps) {
     [appId, pushToast, router],
   );
 
+  // The body carries a name, never a user id: the route resolves the row from the
+  // cookie, so this can only ever rename the caller (ADR-29).
+  const renameSelf = useCallback(
+    async (name: string): Promise<string | null> => {
+      try {
+        const data = await request<{ name: string }>("/api/me", {
+          method: "PATCH",
+          body: JSON.stringify({ name }),
+        });
+        setDisplayName(data.name);
+        pushToast(`Your name is now ${data.name}`, "success");
+        router.refresh();
+        return null;
+      } catch (error) {
+        return error instanceof Error ? error.message : "Could not change your name.";
+      }
+    },
+    [pushToast, router],
+  );
+
   const changeRole = useCallback(
     async (userId: string, role: Role): Promise<string | null> => {
       setBusy(true);
@@ -675,7 +702,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
           <Sidebar
             appName={props.app.name}
             workspaceName={props.workspace.name}
-            user={props.user}
+            user={{ id: props.user.id, name: displayName }}
             role={props.role}
             pages={props.pages}
             activePage={currentPageKey}
@@ -906,8 +933,10 @@ export function WorkspaceClient(props: WorkspaceProps) {
         canManage={props.canManage}
         busy={busy}
         onClose={() => setMembersOpen(false)}
+        youId={props.user.id}
         onChangeRole={changeRole}
         onRemove={removeMember}
+        onRename={renameSelf}
       />
 
       <LayoutsDialog
