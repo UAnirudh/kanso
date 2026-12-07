@@ -50,7 +50,7 @@ export default async function SignInPage() {
             <p className="mt-1 text-[12px] leading-relaxed text-[#8a8d98]">
               One account, one identity. Your personal interface documents stay yours.
             </p>
-            <SignUpForm defaultName={viewer?.name} />
+            <SignUpForm />
           </section>
 
           <section className="rounded-[12px] border border-[#262a32] bg-[#0b0c0f] p-5">

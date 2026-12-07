@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { getDb, newId, nowIso, transaction } from "../db";
 import { HttpError } from "../errors";
+import { isGuestName } from "./guests";
 import { consumeRateLimit } from "./rate-limit";
 import { joinSharedWorkspace } from "./workspaces";
 
@@ -212,27 +213,35 @@ export function claimAccount(input: {
 
     const now = nowIso();
     const passwordHash = hashPassword(input.password);
-    const name = input.name?.trim();
+    const providedName = input.name?.trim();
+    const chosenName = providedName && providedName.length > 0 ? providedName : null;
+    // The same fallback a visitor with no guest row gets, so claiming and
+    // registering both end up with a name a person would recognise.
+    const emailName = email.split("@")[0]!.replace(/[._-]+/g, " ").trim() || email.split("@")[0]!;
 
     if (input.userId) {
       const existing = findById(input.userId);
       if (!existing) throw new HttpError(404, "That identity no longer exists.");
+      // A guest placeholder names a browser, not a person. Keeping it would make
+      // the account permanent as "Guest A1B2" in the roster and in the greeting,
+      // and the next guest from this browser would collide with it.
+      const name = chosenName ?? (isGuestName(existing.name) ? emailName : existing.name);
       getDb()
         .prepare(
           `UPDATE users
-              SET email = ?, password_hash = ?, name = COALESCE(?, name), device_id = NULL
+              SET email = ?, password_hash = ?, name = ?, device_id = NULL
             WHERE id = ?`,
         )
-        .run(email, passwordHash, name && name.length > 0 ? name : null, existing.id);
+        .run(email, passwordHash, name, existing.id);
       // Claiming can never drop a membership: the row already joined the shared
       // workspace as a guest, and a private workspace keeps its owner.
       joinSharedWorkspace(existing.id, now);
-      return { ...existing, name: name && name.length > 0 ? name : existing.name, email };
+      return { ...existing, name, email };
     }
 
     const user: AccountUser = {
       id: newId("usr"),
-      name: name && name.length > 0 ? name : email.split("@")[0]!,
+      name: chosenName ?? emailName,
       email,
     };
     getDb()

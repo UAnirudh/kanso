@@ -6,7 +6,7 @@ import { PINNED_NOW } from "./pinned-time";
  * The non-negotiable acceptance scenario, exercised against a real server,
  * a real SQLite database and the real interface pipeline.
  *
- * There is no sign-in by design: each browser receives a guest identity, and
+ * An account is optional by design: each browser receives a guest identity, and
  * every guest joins the one shared workspace. The interesting property is that
  * shared data and personal interfaces stay independent per browser.
  *

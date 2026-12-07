@@ -60,7 +60,7 @@ Three properties together, which the alternatives do not combine:
 4. **Customize directly** — toggle edit mode, reorder/resize/hide/remove components, edit
    component settings, switch theme, accent, density and navigation width.
 5. **Recover** — version history per user with undo and restore.
-6. **Share** — every browser joins one shared workspace automatically (no sign-in for now); each
+6. **Share** — every browser joins one shared workspace automatically (an account is optional); each
    person gets their own interface over the same data, and the owner can set roles.
 
 ## 6. Competitive positioning
@@ -87,7 +87,8 @@ interference.
 
 **In scope**
 
-- Anonymous device identities: one httpOnly cookie per browser, no sign-in for now.
+- Device identities by default: one httpOnly cookie per browser, with an optional account (email
+  and password) that carries the same identity to another device.
 - One shared workspace that every guest browser joins as an equal admin — it is owned by a system
   identity rather than a browser, so a cleared cookie cannot orphan it — plus private workspaces you
   own, with roles `owner | admin | member | viewer` and admin role management.
