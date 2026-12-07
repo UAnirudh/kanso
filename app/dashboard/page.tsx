@@ -102,7 +102,13 @@ export default async function DashboardPage() {
             <div className="mt-7 flex items-center justify-between gap-3">
               <h2 className="text-[13px] font-semibold text-[#c8cad2]">
                 Your applications{" "}
-                <span className="ml-1 rounded-full border border-[#262a32] px-1.5 py-0.5 text-[10px] text-[#82858f]">
+                {/* Decorative: inside the heading the count made its accessible
+                    name "Your applications0" (measured 2026-12-07), and the
+                    cards below already show how many there are. */}
+                <span
+                  aria-hidden
+                  className="ml-1 rounded-full border border-[#262a32] px-1.5 py-0.5 text-[10px] text-[#82858f]"
+                >
                   {apps.length}
                 </span>
               </h2>

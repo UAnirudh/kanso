@@ -87,7 +87,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const STATUS_STEPS = [
   "Reading your interface…",
   "Planning the change…",
-  "Validating against the component schema…",
+  "Checking the change against your components…",
 ];
 
 export function WorkspaceClient(props: WorkspaceProps) {

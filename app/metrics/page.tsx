@@ -97,12 +97,7 @@ export default async function MetricsPage() {
           to. Spend is global, because the daily cap is the budget that decides whether new
           requests run at all.
         </p>
-        <p className="mt-2 text-[11.5px] text-[#7f828d]">
-          Since {since} · read-only · same numbers as{" "}
-          <code className="rounded-[4px] border border-[#1c1f25] bg-[#0b0c0f] px-1 py-0.5 text-[10.5px] text-[#a2a5b0]">
-            /api/metrics
-          </code>
-        </p>
+        <p className="mt-2 text-[11.5px] text-[#7f828d]">Since {since} · read-only</p>
 
         <dl className="mt-7 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-[11px] border border-[#1c1f25] bg-[#0b0c0f] p-4">
@@ -207,7 +202,7 @@ export default async function MetricsPage() {
               Time to first personalization
             </h2>
             <span className="rounded-full border border-[#262a32] px-2 py-0.5 text-[10.5px] text-[#82858f]">
-              PRD target &lt; 90 s
+              Target &lt; 90 s
             </span>
           </div>
           <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-[#8a8d98]">
