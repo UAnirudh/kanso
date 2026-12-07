@@ -9,7 +9,7 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "@/lib/interface/types";
-import { dueMeta, formatMonth, parseDate, todayIso } from "@/lib/format";
+import { dueMetaForTask, formatMonth, parseDate, todayIso } from "@/lib/format";
 import { PRIORITY_LABEL } from "@/lib/interface/types";
 import { PRIORITY_ORDER } from "@/lib/analytics";
 import { useSurface } from "./context";
@@ -21,7 +21,7 @@ function priorityPill(priority: TaskPriority | null) {
 }
 
 function duePill(task: AppRecord) {
-  const due = dueMeta(task.dueDate);
+  const due = dueMetaForTask(task);
   if (due.tone === "none") return null;
   const tone = due.tone === "overdue" ? "pill-urgent" : "pill-low";
   return <span className={`pill ${tone}`}>{due.label}</span>;
@@ -150,7 +150,7 @@ export function TaskListView({ node }: { node: InterfaceNode }) {
       ) : (
         <ul className="divide-y divide-[var(--s-border)]" role="list">
           {rows.map((task) => {
-            const due = dueMeta(task.dueDate);
+            const due = dueMetaForTask(task);
             return (
               <li key={task.id} className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
                 <label className="tap-target mt-[3px] grid h-3.5 w-3.5 shrink-0 place-items-center">
@@ -275,7 +275,7 @@ export function TaskTableView({ node }: { node: InterfaceNode }) {
             </thead>
             <tbody>
               {rows.map((task) => {
-                const due = dueMeta(task.dueDate);
+                const due = dueMetaForTask(task);
                 return (
                   <tr key={task.id} className={dense ? "[&>td]:py-1" : ""}>
                     <td>
@@ -298,7 +298,7 @@ export function TaskTableView({ node }: { node: InterfaceNode }) {
                         due.tone === "overdue" ? "font-medium text-[var(--s-danger)]" : "text-[var(--s-muted)]"
                       }`}
                     >
-                      {task.dueDate ? dueMeta(task.dueDate).label : "—"}
+                      {due.label === "No due date" ? "—" : due.label}
                     </td>
                   </tr>
                 );
