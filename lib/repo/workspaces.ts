@@ -15,12 +15,14 @@ export interface Workspace {
 export interface Member {
   userId: string;
   name: string;
+  /** Set once the person creates an account; null while the row is one browser. */
+  email: string | null;
   role: Role;
   createdAt: string;
 }
 
 /**
- * Kanso has no accounts, so the one shared workspace belongs to a system
+ * No browser holds an account by default, so the one shared workspace belongs to a system
  * identity rather than to a browser. A browser's guest row is disposable — a
  * cleared cookie loses it — and an owner that can disappear would leave the
  * workspace with nobody allowed to change a role or retire a stale guest.
@@ -118,7 +120,8 @@ export function getMembership(workspaceId: string, userId: string): Role | null 
 export function listMembers(workspaceId: string): Member[] {
   return getDb()
     .prepare(
-      `SELECT m.user_id AS userId, m.role AS role, m.created_at AS createdAt, u.name AS name
+      `SELECT m.user_id AS userId, m.role AS role, m.created_at AS createdAt, u.name AS name,
+              u.email AS email
          FROM workspace_members m
          JOIN users u ON u.id = m.user_id
         WHERE m.workspace_id = ? AND u.is_system = 0

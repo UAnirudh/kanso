@@ -10,6 +10,12 @@ import { ROLE_LABEL, type Role } from "@/lib/roles";
 import { relativeTime } from "@/lib/format";
 import type { AuditEventView, MemberView, NodeSettingsRequest, TaskDialogState } from "./types";
 
+/** How a roster row identifies itself: an account, or the browser it stands for. */
+function memberOrigin(member: MemberView): string {
+  if (member.role === "owner") return "Created this workspace";
+  return member.email ? `Signed in as ${member.email}` : "Guest browser, no account";
+}
+
 /* -------------------------------------------------------------------------- */
 /* Task dialog                                                                */
 /* -------------------------------------------------------------------------- */
@@ -542,7 +548,7 @@ export function MembersDialog({
                 )}
               </p>
               <p className="truncate text-[11px] text-[#8a8d98]">
-                {member.role === "owner" ? "Created this workspace" : "Joined from another browser"}
+                {memberOrigin(member)}
               </p>
             </div>
             {canManage && member.role !== "owner" ? (
@@ -635,9 +641,10 @@ export function MembersDialog({
         always private to the browser making it.
       </p>
       <p className="mt-2 text-[11px] leading-relaxed text-[#7f828d]">
-        A name labels a browser or an account, not a verified person: anyone here can choose how
-        theirs reads, and clearing this browser&apos;s cookies starts a new guest. No browser owns
-        the shared workspace, so a new guest can still manage it and remove the stale row.
+        An account is optional: a name without one identifies a single browser, and clearing this
+        browser&apos;s cookies starts a new guest. Creating an account keeps the role and interface
+        you already have and follows you to another device. No browser owns the shared workspace,
+        so a new guest can still manage it and remove a stale row.
       </p>
     </Modal>
   );

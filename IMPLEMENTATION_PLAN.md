@@ -35,7 +35,7 @@ Status legend: `[x]` implemented and verified · `[~]` implemented, limited veri
 
 ## Phase 4 — Application foundation
 
-- [x] Anonymous device identity (httpOnly cookie, server-provisioned guest row); no sign-in.
+- [x] Anonymous device identity by default (httpOnly cookie, server-provisioned guest row), with an optional account that carries the identity across devices.
 - [x] One shared workspace joined automatically on first visit, plus private workspace creation.
 - [x] Database migrations, migration runner, reset script.
 - [x] Application generation from two constrained templates with seeded tasks and notes.

@@ -131,7 +131,7 @@ lib/services/export.ts      per-app JSON export (kanso.export.v1), authorization
 lib/services/import.ts      restore an export into a new application, sharing the app-create budget
 lib/db.ts                   connection, pragmas, migration runner
 lib/api.ts · lib/errors.ts  response envelope, HttpError, same-origin guard
-lib/identity.ts             guest/device identity (httpOnly cookie, no sign-in)
+lib/identity.ts             account + guest identity (httpOnly device and session cookies)
 migrations/*.sql            schema, append-only
 tests/ · e2e/               Vitest units · Playwright acceptance
 docker/                     entrypoint (chown the mount, drop to `kanso`) + local smoke test
