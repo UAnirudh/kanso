@@ -45,6 +45,6 @@ describe("provider wording", () => {
   it("keeps the workspace assistant panel on the shared wording", () => {
     const panel = readFileSync("components/workspace/AiPanel.tsx", "utf8");
     expect(panel).toContain("providerLabel(");
-    expect(panel).not.toMatch(/Local planner|no API key|local planner/);
+    expect(panel).not.toMatch(/Local planner|no API key|local planner|component schema/);
   });
 });
