@@ -101,8 +101,8 @@ export function AiPanel({
                 never data or permissions.
               </p>
               <p className="mt-2 text-[11px] leading-relaxed text-[#8a8d98]">
-                Every proposal is validated against the component schema and previewed before it
-                touches your interface. You can undo it or restore any earlier version.
+                Every proposal is previewed before it touches your interface, and you can undo it or
+                restore any earlier version.
               </p>
             </div>
             <div>

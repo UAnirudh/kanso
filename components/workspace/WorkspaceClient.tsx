@@ -857,7 +857,7 @@ export function WorkspaceClient(props: WorkspaceProps) {
                     <LockIcon /> Interface private to you
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 size={10} aria-hidden /> Validated schema · revisioned
+                    <CheckCircle2 size={10} aria-hidden /> Checked before saving · versioned
                   </span>
                   <span>Shared data, your layout</span>
                 </p>
