@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { loadAiMetrics } from "@/lib/ai/metrics-query";
-import { providerInfo } from "@/lib/ai/provider";
+import { providerInfo, providerLabel } from "@/lib/ai/provider";
 import { initials } from "@/lib/format";
 import { requireGuest } from "@/lib/identity";
 
@@ -73,7 +73,7 @@ export default async function MetricsPage() {
                   provider.kind === "model" ? "bg-emerald-400" : "bg-amber-400"
                 }`}
               />
-              {provider.kind === "model" ? `Groq · ${provider.model}` : "Local planner (no API key)"}
+              {providerLabel(provider)}
             </span>
             <span
               aria-hidden
@@ -331,7 +331,7 @@ export default async function MetricsPage() {
         </section>
 
         <p className="mt-6 text-[11px] leading-relaxed text-[#7f828d]">
-          The local planner records no tokens, so a run without a model key shows real acceptance
+          The plan engine records no tokens, so this build shows real acceptance
           and latency with zero spend. Percentiles are nearest-rank; a retry is another request
           from the same browser for the same app inside the window above.
         </p>

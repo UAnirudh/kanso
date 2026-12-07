@@ -155,6 +155,22 @@ export async function completeChat(input: {
   throw lastError ?? new AiProviderError("upstream", "The model request failed.");
 }
 
+/**
+ * Tester-facing words for the provider, in one place. The dashboard, metrics,
+ * sign-in and the assistant panel all state this fact; keeping the wording here
+ * stops a fifth spelling, and keeps `GROQ_API_KEY`/`.env.local` — which mean
+ * nothing to a beta tester — out of the UI.
+ */
+export function providerLabel(info: Pick<ProviderInfo, "kind" | "model">): string {
+  return info.kind === "model" ? `Groq · ${info.model}` : "Plan engine";
+}
+
+export function providerSentence(info: Pick<ProviderInfo, "kind" | "model">): string {
+  return info.kind === "model"
+    ? `Requests run on ${info.model}; the server validates every operation and no key reaches the browser.`
+    : "This build matches each request to layout and component operations with a built-in plan engine rather than an AI model, so nothing about your interface leaves the server.";
+}
+
 export function aiEnabled(): boolean {
   return providerInfo().kind === "model";
 }

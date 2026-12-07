@@ -65,7 +65,9 @@ export default async function SignInPage() {
         <p className="mt-6 text-[11.5px] leading-relaxed text-[#7f828d]">
           Guests keep working: without an account this browser holds a private guest identity, and
           workspace data is shared with everyone here.{" "}
-          {provider.kind === "model" ? `Generation runs on ${provider.model}.` : "Generation uses the local planner."}
+          {provider.kind === "model"
+            ? `Generation runs on ${provider.model}.`
+            : "Generation uses the built-in plan engine."}
         </p>
       </main>
     </div>
