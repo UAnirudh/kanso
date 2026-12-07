@@ -9,6 +9,7 @@ styling are per-user, validated, versioned and reversible.
 - Preview the change, apply it, undo it, restore any earlier version, or reset to the generated layout.
 - Rename or delete applications you no longer test with, from the dashboard.
 - Teammates share the data but never each other's layout.
+- Name yourself once, so teammates see you — not `Guest 2A7B` — in the roster and the layout picker.
 - Create an account to carry your interface and role to another device; guests keep working
   without one.
 
@@ -136,6 +137,9 @@ identity on any device, so the role and the layout follow the person rather than
   SHA-256 hashes of session tokens are stored, with a 30-day expiry and pruning on sign-in.
 - Signing out revokes the session and expires the cookie; because a claimed row no longer carries a
   device id, that browser returns as a fresh guest.
+- **Your name** is a label on your own row, chosen in **Members → Your name** (guests included). The
+  roster, the layout picker, the activity feed and the audit trail read it; nothing keys off it, so
+  another member can pick the same one, and a request can only ever rename the caller (ADR-29).
 - Credential attempts share the `rate_limit_events` sliding window: **5 sign-ins per email and 20 per
   network per 15 minutes**, **3 sign-ups per email and 20 per network per 15 minutes**. Attempts are
   counted before the password is checked, and the network key is a SHA-256 hash, so no IP addresses
@@ -397,7 +401,8 @@ live Groq completion (no key on this machine).
   boundary; only a signed-in session is a credential.
 - **Members can be browsers or people.** Removing a guest ends that browser's access, but it can
   rejoin with a fresh cookie; an account member can sign in again unless its password is changed.
-  Removal prunes the roster but is not a security control.
+  Removal prunes the roster but is not a security control. Names are self-chosen labels: nothing
+  verifies one, and two members may choose the same.
 - **No account recovery.** There is no password reset, email verification or account deletion, and
   sign-in has no captcha. Per-network throttling trusts `x-forwarded-for`/`x-real-ip`, so a proxy
   must set one of them.

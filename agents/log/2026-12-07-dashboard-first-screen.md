@@ -1,6 +1,6 @@
 # 2026-12-07 — the dashboard at phone width, and one owner for provider wording
 
-Task: T-048, branch `agent/dashboard-first-screen`, off `main` at `b9dcdf4`.
+Task: T-049, branch `agent/dashboard-first-screen`, off `main` at `b9dcdf4`.
 
 ## Why
 
