@@ -70,5 +70,27 @@ test.describe("phone layout", () => {
     // The scrim and the panel's own X share the label, so either proves it opened.
     await expect(page.getByRole("button", { name: "Close assistant" }).first()).toBeVisible();
     await audit(page, "phone assistant");
+
+    // The scrim sits under the panel here, so the last match is the control a
+    // thumb can actually reach.
+    await page.getByRole("button", { name: "Close assistant" }).last().click();
+
+    // A day cell is about 30 px wide here, so a chip's label would clip to one
+    // letter: below 480 px the chip is a dot whose accessible name is the whole
+    // title, and the page never scrolls sideways. Measured 2026-12-07.
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page
+      .getByRole("navigation", { name: "Application pages" })
+      .getByRole("button", { name: "Calendar", exact: true })
+      .click();
+    const chip = page.locator(".cal-task").first();
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveAttribute("aria-label", /./);
+    expect(
+      await chip.evaluate((element) => Math.round(element.getBoundingClientRect().width)),
+    ).toBeLessThanOrEqual(12);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
   });
 });
