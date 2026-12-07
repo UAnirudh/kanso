@@ -662,6 +662,26 @@ revision rather than a new kind: the revision vocabulary is pinned by a `CHECK` 
 sixth kind would need a migration to label history nobody filters on. A viewer may adopt one, because
 it writes only their own interface.
 
+**ADR-29 — A display name is a label on your own row, not an identity.** Every guest row was named
+`Guest 9F3C` from its device id and could never change it, so the roster, the activity feed, the
+audit sentences and ADR-28's picker (`Started from Guest 2A7B's layout`) identified people by a
+derived id; a person could only be named while claiming an account, and only if the sign-up form's
+optional field was filled. `PATCH /api/me` now rewrites `users.name` for the caller alone. The body
+is a name and nothing else — there is no user id to substitute — so the route cannot be pointed at
+another row, and `updateUserName` keeps `is_system = 0` in its `WHERE` so the shared workspace's
+owner row stays out of reach. A member can rename themselves; an admin cannot rename anyone else.
+That is deliberate: nothing keys off a name (invariant 5), and a teammate overwriting the label
+someone chose is worse than the convenience it buys. Validation normalizes before it stores —
+control characters become spaces, runs of whitespace collapse, the result is trimmed and capped at
+40 characters — and a blank name is refused rather than replaced by a generated one, because a silent
+fallback would make the field look as if it saved. Nothing else moves: the id, the device cookie,
+memberships, interface documents and revisions are untouched, so signing in later still claims the
+same row and the layout follows it. Audit events keep the name they snapshotted when they were
+written (ADR-23): the trail should say what the actor was called at the time. Rejected: a
+per-workspace `display_name` table (a second name to reconcile with the one the sign-up form
+already writes) and rename-by-admin (above). The cost is that two members may choose the same
+label, which the roster's `You` marker and the audit timestamps make survivable.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)
@@ -688,3 +708,9 @@ status `applied` → refreshed document.
 a system identity, so each guest joins as an admin and no browser can orphan it) → the shared
 workspace lists the app in their dashboard, and their first open forks the base interface.
 `PATCH /api/apps/:id/members` changes roles behind an admin check.
+
+**Rename yourself** → `PATCH /api/me { name }` → same-origin guard → `requireApiGuest` → the row is
+the caller's, resolved from the cookie and never from the body → normalize (control characters to
+spaces, whitespace collapsed, trimmed, 1–40 characters) → `UPDATE users SET name` → the sidebar,
+roster, layout picker and activity feed read the new label on their next render, and past audit
+events keep the name they recorded (ADR-29).

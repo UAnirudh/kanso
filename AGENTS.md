@@ -79,7 +79,9 @@ bash docker/smoke-test.sh        # build + volume + restart persistence check
 4. **SQL lives only in `lib/repo/*`.** Parameterised statements only, `?` placeholders (ADR-1 keeps
    the Postgres exit a driver + placeholder change). No SQL in routes, components or services.
 5. **Identity is server-derived.** No client-supplied user id or role, ever. Every app request
-   resolves through `requireAppAccess(appId, userId)` → app → workspace → membership → role.
+   resolves through `requireAppAccess(appId, userId)` → app → workspace → membership → role. A
+   display name is a label the caller writes on their own row (`PATCH /api/me`): it is never read
+   as authorization, and no route accepts another member's id for it (ADR-29).
 6. **Every mutating API route** uses `withApi` (safe error envelope), `assertSameOrigin`,
    `readJson(request, schema)` (Zod) and returns `cache-control: no-store` via `json()`.
 7. **Interfaces are per `(app, user)`.** Never write another user's document. A viewer may

@@ -1,4 +1,5 @@
 import { getDb, newId, nowIso, transaction } from "../db";
+import { HttpError } from "../errors";
 import { joinSharedWorkspace } from "./workspaces";
 
 /** A guest is one browser: the row behind its workspace memberships. */
@@ -44,6 +45,21 @@ export function getUserName(userId: string): string | null {
     .prepare("SELECT name FROM users WHERE id = ?")
     .get(userId) as { name: string } | undefined;
   return row?.name ?? null;
+}
+
+/**
+ * Replaces the label on one row and nothing else: the id, the device cookie,
+ * memberships, interface documents and revisions stay put. `is_system = 0` is in
+ * the WHERE so the shared workspace's owner row cannot be renamed even by id; a
+ * name is what people read, never what the server authorizes on.
+ */
+export function updateUserName(userId: string, name: string): void {
+  const result = getDb()
+    .prepare("UPDATE users SET name = ? WHERE id = ? AND is_system = 0")
+    .run(name, userId);
+  if (result.changes === 0) {
+    throw new HttpError(404, "That identity no longer exists.");
+  }
 }
 
 function findByDevice(deviceId: string): Guest | null {
