@@ -430,13 +430,17 @@ export function CalendarView({ node }: { node: InterfaceNode }) {
                     className="cal-task tap-target"
                     onClick={() => api.openTask(task)}
                     title={task.title}
+                    // On a phone the chip is a dot with no room for a label, so
+                    // the whole title is the button's name at every width.
+                    aria-label={task.title}
                   >
                     <span className="cal-task-label">{task.title}</span>
                   </button>
                 ))}
                 {cell.tasks.length > 2 && (
-                  <span className="text-[9px] text-[var(--s-faint)]">
-                    +{cell.tasks.length - 2} more
+                  <span className="cal-more text-[9px] text-[var(--s-faint)]">
+                    +{cell.tasks.length - 2}
+                    <span className="cal-more-word"> more</span>
                   </span>
                 )}
               </div>
