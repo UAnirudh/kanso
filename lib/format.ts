@@ -1,4 +1,5 @@
 import { nowDate } from "./clock";
+import type { TaskStatus } from "./interface/types";
 
 const MONTHS = [
   "Jan",
@@ -86,6 +87,25 @@ export function dueMeta(value: string | null | undefined): { label: string; tone
   if (days === 1) return { label: "Due tomorrow", tone: "soon" };
   if (days <= 6) return { label: `Due in ${days}d`, tone: "soon" };
   return { label: formatDate(value), tone: "later" };
+}
+
+/**
+ * The due label a task row should show.
+ *
+ * A completed task cannot be late: its due date is history, not a deadline. The
+ * board, list and table were calling `dueMeta` directly, so a done task whose date
+ * had passed read "6d overdue" in red on a strikethrough card, while the stat
+ * summary (which asks `isOverdue`) counted only open tasks — two answers to one
+ * question on the same screen. The date stays visible so the row can still be
+ * placed in time; it just stops being a warning.
+ */
+export function dueMetaForTask(task: {
+  status: TaskStatus | null;
+  dueDate: string | null;
+}): { label: string; tone: DueTone } {
+  if (task.status !== "done") return dueMeta(task.dueDate);
+  if (!parseDate(task.dueDate)) return { label: "No due date", tone: "none" };
+  return { label: formatDate(task.dueDate), tone: "later" };
 }
 
 export function initials(name: string): string {
