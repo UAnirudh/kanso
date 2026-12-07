@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowUp, Check, Eye, Sparkles, Wand2, X } from "lucide-react";
+import { providerLabel } from "@/lib/ai/provider";
 import { operationLabel } from "@/lib/interface/templates";
 import type { DocumentChange } from "@/lib/interface/diff";
 import type { AiInfo, AiProposalView } from "./types";
@@ -243,7 +244,10 @@ export function AiPanel({
               )}
 
               <p className="mt-2.5 border-t border-[#1c1f25] pt-2 text-[10px] text-[#8a8d98]">
-                {proposal.provider === "local-planner" ? "local planner" : `${proposal.provider} · ${proposal.model}`}
+                {providerLabel({
+                  kind: proposal.provider === "local-planner" ? "local" : "model",
+                  model: proposal.model,
+                })}
                 {" · "}
                 {proposal.latencyMs}ms
                 {proposal.tokensIn + proposal.tokensOut > 0 &&
