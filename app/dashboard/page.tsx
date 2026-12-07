@@ -7,9 +7,10 @@ import {
   NewWorkspaceForm,
   RestoreExport,
 } from "@/components/dashboard/Forms";
-import { providerInfo } from "@/lib/ai/provider";
+import { providerInfo, providerLabel, providerSentence } from "@/lib/ai/provider";
 import { signOutAction } from "@/app/actions";
 import { requireGuest } from "@/lib/identity";
+import { isGuestName } from "@/lib/repo/guests";
 import { initials } from "@/lib/format";
 import { listAppsForUser } from "@/lib/repo/apps";
 import { ROLE_LABEL, listWorkspacesForUser } from "@/lib/repo/workspaces";
@@ -22,20 +23,20 @@ export default async function DashboardPage() {
   // so the restore control is only offered where it can succeed.
   const canRestore = workspaces.some((workspace) => workspace.role !== "viewer");
   const provider = providerInfo();
-  const firstName = guest.name.trim().split(" ")[0] || guest.name;
+  const firstName = isGuestName(guest.name) ? "" : guest.name.trim().split(" ")[0] || guest.name;
   // A name derived from an email local part is lower-case ("audit"), which reads
   // wrong at the start of a sentence.
-  const greeting = firstName.charAt(0).toUpperCase() + firstName.slice(1);
+  const greeting = firstName ? firstName.charAt(0).toUpperCase() + firstName.slice(1) : "";
 
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-[#1c1f25] bg-[#08090b]/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
           <Brand />
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/metrics"
-              className="flex items-center gap-1.5 rounded-full border border-[#1c1f25] bg-[#0d0f13] px-2.5 py-1 text-[11.5px] text-[#82858f] transition-colors hover:border-[#353a45] hover:text-[#c8cad2]"
+              className="hidden items-center gap-1.5 rounded-full border border-[#1c1f25] bg-[#0d0f13] px-2.5 py-1 text-[11.5px] text-[#82858f] transition-colors hover:border-[#353a45] hover:text-[#c8cad2] sm:flex"
             >
               <ChartColumn size={12} aria-hidden />
               Metrics
@@ -47,9 +48,7 @@ export default async function DashboardPage() {
                   provider.kind === "model" ? "bg-emerald-400" : "bg-amber-400"
                 }`}
               />
-              {provider.kind === "model"
-                ? `Groq · ${provider.model}`
-                : "Local planner (no API key)"}
+              {providerLabel(provider)}
             </span>
             {guest.email ? (
               <form action={signOutAction}>
@@ -58,11 +57,12 @@ export default async function DashboardPage() {
                 </button>
               </form>
             ) : (
-              <Link href="/sign-in" className="btn btn-secondary btn-sm">
-                Save this browser
+              <Link href="/sign-in" aria-label="Save this browser" className="btn btn-secondary btn-sm">
+                <span className="sm:hidden">Save</span>
+                <span className="hidden sm:inline">Save this browser</span>
               </Link>
             )}
-            <div className="flex items-center gap-2 rounded-full border border-[#1c1f25] bg-[#0d0f13] py-1 pl-1 pr-2.5">
+            <div className="flex min-w-0 shrink items-center gap-2 rounded-full border border-[#1c1f25] bg-[#0d0f13] py-1 pl-1 pr-2.5">
               <span
                 aria-hidden
                 className="grid h-6 w-6 place-items-center rounded-full bg-[#1b1e24] text-[10px] font-semibold text-[#c8cad2]"
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
               </span>
               <span
                 data-testid="guest-name"
-                className="max-w-[140px] truncate text-[12px] text-[#c8cad2]"
+                className="max-w-[72px] truncate text-[12px] text-[#c8cad2] sm:max-w-[140px]"
               >
                 {guest.name}
               </span>
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
               Workspace
             </p>
             <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.02em]">
-              {greeting}, here is what you can shape.
+              {greeting ? `${greeting}, here is what you can shape.` : "Here is what you can shape."}
             </h1>
             <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-[#82858f]">
               Generate an application, then ask the assistant to reorganise it. Every change is
@@ -116,7 +116,7 @@ export default async function DashboardPage() {
                 </span>
                 <p className="mt-4 text-sm font-medium text-[#c8cad2]">No applications yet</p>
                 <p className="mx-auto mt-1 max-w-xs text-[12.5px] leading-relaxed text-[#8a8d98]">
-                  Describe one on the right. You get a working project workspace with pages,
+                  Describe one in the Generate panel. You get a working project workspace with pages,
                   tasks and analytics.
                 </p>
               </div>
@@ -210,13 +210,11 @@ export default async function DashboardPage() {
                   }`}
                 />
                 <p className="text-[12.5px] text-[#c8cad2]">
-                  {provider.kind === "model" ? "Groq connected" : "Local planner"}
+                  {provider.kind === "model" ? "AI model connected" : "No AI model connected"}
                 </p>
               </div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#8a8d98]">
-                {provider.kind === "model"
-                  ? `Model ${provider.model}. Requests are validated server-side and never reach the browser with a key.`
-                  : "No GROQ_API_KEY is configured, so interface requests use a deterministic rule planner. Add the key in .env.local for model-driven changes."}
+                {providerSentence(provider)}
               </p>
             </section>
           </aside>
