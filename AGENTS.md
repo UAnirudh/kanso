@@ -183,7 +183,12 @@ the lockfile. That image already contains Chromium and its shared libraries, so 
 browser and touches no `apt` sources — the two steps a stalling Ubuntu mirror inflated on 2026-11-26
 and a mirror without the archive failed outright on 2026-11-27 (`fonts-freefont-ttf` unavailable,
 exit 100). Bump the tag in the same change as `@playwright/test`: a mismatched image leaves
-Playwright looking for a Chromium revision it does not ship. The only row in this table CI still
+Playwright looking for a Chromium revision it does not ship. A baseline is a picture of that
+image's font rasterizer, so it cannot be re-rendered on the arm64 workstation this repo is
+developed on: add the `refresh-baselines` label to a pull request and
+`.github/workflows/visual-baselines.yml` runs `--update-snapshots` inside the same container and
+uploads the folder as an artifact to commit on the branch. It writes and never compares, so
+`playwright acceptance` stays the only visual gate. The only row in this table CI still
 cannot run is the model-key check. `main` is protected by the repository ruleset `main-protection`, whose bypass list is empty — nobody
 can step over it, the owner included — with all five CI contexts required and each pinned to the
 GitHub Actions app: `typecheck · test · build`, `playwright acceptance`,
