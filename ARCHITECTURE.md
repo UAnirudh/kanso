@@ -682,6 +682,22 @@ per-workspace `display_name` table (a second name to reconcile with the one the 
 already writes) and rename-by-admin (above). The cost is that two members may choose the same
 label, which the roster's `You` marker and the audit timestamps make survivable.
 
+**ADR-30 — A failure logs one line with a reference a person can quote.** A 500 on the public tester
+link was a dead end: `withApi` answered "Something went wrong on our side." and the only server trace
+was whichever `console.error` happened to run, with no route, no reference and no agreement with the
+response. The deployment already keeps a durable log — Docker's stdout, Render's log stream — so the
+fix is a shape, not a service. `lib/log.ts` writes one JSON object per failure with a generated
+`req_` reference, the scope, the HTTP method and path, the status, the message and the stack.
+`withApi` mints the reference, runs the handler inside an `AsyncLocalStorage` so a deeper module's
+line (the assistant pipeline, for example) carries the same one, returns it in `x-request-id`, and
+appends `Reference: req_…` to every 5xx message. Server actions log their unexpected failures and
+put that reference in the form error; the error screen labels Next's digest as a reference. Rejected:
+an APM or logging SaaS (a second account, a network dependency and a data-processing surface for a
+single-container SQLite app), a database table (the failure may be the database), and stack traces
+in the response (invariant 9: never leak internals — the reference is the only extra). The cost is
+that the trace lives only as long as the host's log retention; `audit_events` remains the durable
+record of changes, and this trail is for the reporting window.
+
 ## 10. Request flows (concrete)
 
 **Sign up / sign in** → the `/sign-in` form actions check both credential budgets (email and network)

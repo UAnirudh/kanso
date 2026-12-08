@@ -13,7 +13,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const guest = await requireApiGuest();
     const { appId } = await params;

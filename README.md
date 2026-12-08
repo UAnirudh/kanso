@@ -203,6 +203,22 @@ and the JSON route needs the device cookie like every other API route and answer
   applied assistant change, and tokens per proposal and per applied change. The local planner
   records zero tokens, so a key-less run shows real acceptance and latency with zero spend.
 
+## Reporting a failure
+
+Every unexpected failure writes one JSON line to the server's output — `docker logs kanso`,
+Render's log stream, or the terminal running `npm start` — with a `requestId`, the HTTP method and
+path, the status, the message and the stack. A 5xx response carries the same id as `x-request-id`
+and ends its message with `Reference: req_…`; a server action that fails puts the reference in the
+form's error. A tester only has to send that reference:
+
+```bash
+docker logs kanso | grep req_9f3a1c2b
+```
+
+Nothing leaves the host: no third-party service and no database write, so the reference matches a
+line in the log the platform already keeps. How long that line survives is the host's log retention,
+not the application's — `audit_events` remains the durable record of changes.
+
 ## Testing
 
 ```bash

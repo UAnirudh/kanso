@@ -18,8 +18,8 @@ export default function GlobalError({
       <div className="max-w-md rounded-[14px] border border-[#262a32] bg-[#0b0c0f] p-6 text-center">
         <h1 className="text-[16px] font-semibold text-[#e8e9ee]">Something broke on this screen</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-[#82858f]">
-          Your data and interface are safe. Retry the screen; if it keeps failing, check the server
-          log for the stack trace.
+          Your data and interface are safe. Try again; if it keeps failing, quote the reference
+          below when you report it.
         </p>
         <div className="mt-4 flex justify-center gap-2">
           <button type="button" className="btn btn-primary" onClick={reset}>
@@ -30,7 +30,7 @@ export default function GlobalError({
           </a>
         </div>
         {error.digest && (
-          <p className="mt-3 font-mono text-[10px] text-[#8a8d98]">ref: {error.digest}</p>
+          <p className="mt-3 font-mono text-[10px] text-[#8a8d98]">Reference: {error.digest}</p>
         )}
       </div>
     </main>

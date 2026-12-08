@@ -10,6 +10,7 @@ import {
   setAiRequestStatus,
 } from "../repo/ai";
 import { badRequest, HttpError, notFound, tooManyRequests } from "../errors";
+import { logServerError } from "../log";
 import { assertDailyTokenBudget } from "./budget";
 import { buildRepairPrompt, buildSystemPrompt, buildUserPrompt } from "./prompt";
 import { AiProviderError, completeChat, providerInfo } from "./provider";
@@ -83,7 +84,7 @@ function mapAiError(error: unknown): HttpError {
   if (error instanceof z.ZodError) {
     return new HttpError(422, "The proposed change failed validation.", error.issues.map((issue) => issue.message));
   }
-  console.error("[ai] unexpected failure", error);
+  logServerError("ai", error);
   return new HttpError(500, "The interface assistant hit an unexpected error. Your interface is unchanged.");
 }
 

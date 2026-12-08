@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HttpError } from "./errors";
+import { logServerError, newRequestId, runWithRequestId } from "./log";
 
 export function json(data: unknown, status = 200): Response {
   return Response.json(data, {
@@ -8,29 +9,72 @@ export function json(data: unknown, status = 200): Response {
   });
 }
 
+function failure(body: Record<string, unknown>, status: number, requestId: string): Response {
+  const response = json(body, status);
+  // The header lets a tester's network tab and the log line be matched even when
+  // the body is an ordinary validation error.
+  response.headers.set("x-request-id", requestId);
+  return response;
+}
+
 /**
  * Every API route funnels failures through here so clients always receive a
- * consistent, safe error envelope and internal details never leak.
+ * consistent, safe error envelope and internal details never leak. The request
+ * also gets a short reference: a 5xx response carries it in the message and in
+ * `x-request-id`, and the matching line in the server output carries the stack.
  */
-export async function withApi(handler: () => Promise<Response>): Promise<Response> {
-  try {
-    return await handler();
-  } catch (error) {
-    if (error instanceof HttpError) {
-      return json({ error: error.message, details: error.details }, error.status);
-    }
-    if (error instanceof z.ZodError) {
-      return json(
+export async function withApi(
+  request: Request,
+  handler: () => Promise<Response>,
+): Promise<Response> {
+  const requestId = newRequestId();
+  const where = {
+    method: request.method,
+    path: new URL(request.url).pathname,
+  };
+
+  return runWithRequestId(requestId, async () => {
+    try {
+      return await handler();
+    } catch (error) {
+      if (error instanceof HttpError) {
+        if (error.status < 500) {
+          return failure({ error: error.message, details: error.details }, error.status, requestId);
+        }
+        const reference = logServerError("api", error, { ...where, status: error.status });
+        return failure(
+          {
+            error: `${error.message} Reference: ${reference}.`,
+            details: error.details,
+            requestId: reference,
+          },
+          error.status,
+          reference,
+        );
+      }
+      if (error instanceof z.ZodError) {
+        return failure(
+          {
+            error: "Some fields need attention.",
+            details: error.issues.map(
+              (issue) => `${issue.path.join(".") || "field"}: ${issue.message}`,
+            ),
+          },
+          400,
+          requestId,
+        );
+      }
+      const reference = logServerError("api", error, { ...where, status: 500 });
+      return failure(
         {
-          error: "Some fields need attention.",
-          details: error.issues.map((issue) => `${issue.path.join(".") || "field"}: ${issue.message}`),
+          error: `Something went wrong on our side. Reference: ${reference}.`,
+          requestId: reference,
         },
-        400,
+        500,
+        reference,
       );
     }
-    console.error("[api] unhandled error", error);
-    return json({ error: "Something went wrong on our side." }, 500);
-  }
+  });
 }
 
 /**

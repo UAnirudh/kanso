@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { logServerError } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export async function GET() {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    console.error("[health] database unavailable", error);
+    logServerError("health", error, { status: 503 });
     return Response.json(
       { ok: false, db: "down" },
       { status: 503, headers: { "cache-control": "no-store" } },

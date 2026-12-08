@@ -130,7 +130,8 @@ lib/services/generation.ts  constrained template generation
 lib/services/export.ts      per-app JSON export (kanso.export.v1), authorization included
 lib/services/import.ts      restore an export into a new application, sharing the app-create budget
 lib/db.ts                   connection, pragmas, migration runner
-lib/api.ts · lib/errors.ts  response envelope, HttpError, same-origin guard
+lib/api.ts · lib/errors.ts · lib/log.ts  response envelope, HttpError, same-origin guard,
+                            failure references
 lib/identity.ts             account + guest identity (httpOnly device and session cookies)
 migrations/*.sql            schema, append-only
 tests/ · e2e/               Vitest units · Playwright acceptance
@@ -148,7 +149,9 @@ docker/                     entrypoint (chown the mount, drop to `kanso`) + loca
 - **Styling:** Tailwind v4 utilities plus design tokens; surface theming goes through
   `data-theme` / `data-accent` / `data-density`, never class surgery.
 - **Errors:** throw `HttpError` in server code; the envelope in `lib/api.ts` shapes the response.
-  Never leak internal messages to the client.
+  Never leak internal messages to the client. An unexpected failure goes through
+  `logServerError` and returns its `req_…` reference, so the tester's report and the server
+  log line can be matched with one grep.
 - **Accessibility is part of done:** labelled controls, `aria-sort`/`aria-live`, keyboard paths,
   visible focus, `prefers-reduced-motion`. Charts need their hidden data table.
 - **Commits:** imperative, specific, one scope per commit, matching `git log`, e.g.

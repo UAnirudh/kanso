@@ -6,10 +6,10 @@ import { listAuditEvents } from "@/lib/repo/audit";
 
 /** Workspace administration history. Viewers and members do not see who was removed. */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     const guest = await requireApiGuest();
     const { appId } = await params;
     const access = requireAppAccess(appId, guest.id);

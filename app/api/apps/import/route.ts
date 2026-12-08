@@ -16,7 +16,7 @@ const bodySchema = z.object({
  * conversion and the wire format does not grow a second dialect.
  */
 export async function POST(request: Request) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const guest = await requireApiGuest();
     const body = await readJson(request, bodySchema);

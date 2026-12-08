@@ -88,6 +88,8 @@ Rules
 
 | T-057 | The assistant’s pending proposal described the same change twice: the **What will change** diff, then the raw operation list (“Move component”, “Theme → dark”). **Done 2026-12-07:** the raw list is gone and the diff is always rendered — with one line (“Nothing you can see — this request leaves your interface as it is.”) when operations validate without moving the document;  and its  call site were its only caller and are deleted; acceptance asserts the “What will change” list is visible and “Move component” / “Update component settings” are absent. Typecheck 0, 131 tests, build clean; no visual baseline covers the pending proposal. | codebuff |  | review |  |
 
+| T-058 | A 500 on the deployed tester link left no reference a tester could quote and no line a maintainer could find: unexpected failures logged a bare `console.error` with no route or correlation, and the API envelope exposed nothing, so "it broke" could not be matched to the request. **Fixed 2026-12-08:** `lib/log.ts` writes one JSON line per failure (scope, `req_` reference, method, path, status, message, stack); `withApi` runs each handler inside an `AsyncLocalStorage`, adds `x-request-id` to every error response and appends the reference to 5xx copy; a server action returns its reference in the form error; the error screen labels Next's digest as a reference. ADR-30 records why host stdout is the sink. | codebuff | `agent/request-references` | review | `agents/log/2026-12-08-request-references.md` |
+
 ## Backlog (not yet scoped)
 
 - Postgres migration + hosted deployment (ADR-1 exit path: `jsonb` documents, `?` → `$1`, diffs
