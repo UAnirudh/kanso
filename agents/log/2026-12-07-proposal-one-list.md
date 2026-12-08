@@ -1,6 +1,6 @@
 # One description of a proposal in the assistant panel
 
-2026-12-07 · `agent/proposal-one-list` · T-056
+2026-12-07 · `agent/proposal-one-list` · T-057
 
 ## What was wrong
 
