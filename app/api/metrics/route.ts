@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
  * No mutation, so no same-origin check and no Zod body — this route only reads.
  * The window and scope live in `loadAiMetrics`, shared with the metrics page.
  */
-export async function GET() {
-  return withApi(async () => {
+export async function GET(request: Request) {
+  return withApi(request, async () => {
     const guest = await requireApiGuest();
     return json(loadAiMetrics(guest.id));
   });

@@ -5,10 +5,10 @@ import { requireAppAccess } from "@/lib/repo/apps";
 import { listAiRequests } from "@/lib/repo/ai";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     const guest = await requireApiGuest();
     const { appId } = await params;
     const access = requireAppAccess(appId, guest.id);
@@ -20,7 +20,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const guest = await requireApiGuest();
     const { appId } = await params;

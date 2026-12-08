@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
  * `curl` and `jq` work too.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     const guest = await requireApiGuest();
     const { appId } = await params;
     const payload = buildAppExport({ appId, userId: guest.id });

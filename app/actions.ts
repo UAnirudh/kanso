@@ -23,6 +23,7 @@ import {
   revokeSession,
 } from "@/lib/repo/accounts";
 import { HttpError } from "@/lib/errors";
+import { logServerError } from "@/lib/log";
 import {
   deleteApplication,
   generateApplication,
@@ -66,8 +67,8 @@ export async function createApplicationAction(
     appId = result.app.id;
   } catch (error) {
     if (error instanceof HttpError) return { error: error.message };
-    console.error("[generate]", error);
-    return { error: "The application could not be generated. Try again." };
+    const reference = logServerError("generate", error);
+    return { error: `The application could not be generated. Try again. Reference: ${reference}.` };
   }
 
   revalidatePath("/dashboard");
@@ -100,8 +101,8 @@ export async function renameApplicationAction(
     });
   } catch (error) {
     if (error instanceof HttpError) return { error: error.message };
-    console.error("[rename-application]", error);
-    return { error: "The application could not be renamed. Try again." };
+    const reference = logServerError("rename-application", error);
+    return { error: `The application could not be renamed. Try again. Reference: ${reference}.` };
   }
   revalidatePath("/dashboard");
   revalidatePath(`/apps/${parsed.data.appId}`);
@@ -120,8 +121,8 @@ export async function deleteApplicationAction(
     deleteApplication({ appId: parsed.data, userId: guest.id });
   } catch (error) {
     if (error instanceof HttpError) return { error: error.message };
-    console.error("[delete-application]", error);
-    return { error: "The application could not be deleted. Try again." };
+    const reference = logServerError("delete-application", error);
+    return { error: `The application could not be deleted. Try again. Reference: ${reference}.` };
   }
   revalidatePath("/dashboard");
   return { ok: true };
@@ -181,8 +182,8 @@ export async function signUpAction(
     }).id;
   } catch (error) {
     if (error instanceof HttpError) return { error: error.message };
-    console.error("[sign-up]", error);
-    return { error: "The account could not be created. Try again." };
+    const reference = logServerError("sign-up", error);
+    return { error: `The account could not be created. Try again. Reference: ${reference}.` };
   }
 
   await startSession(userId);
@@ -256,8 +257,8 @@ export async function createWorkspaceAction(
   try {
     createWorkspace(guest.id, parsed.data.name);
   } catch (error) {
-    console.error("[workspace]", error);
-    return { error: "Could not create the workspace." };
+    const reference = logServerError("workspace", error);
+    return { error: `Could not create the workspace. Reference: ${reference}.` };
   }
   revalidatePath("/dashboard");
   return { ok: true };

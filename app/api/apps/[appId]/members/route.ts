@@ -16,10 +16,10 @@ const patchSchema = z.object({
 const deleteSchema = z.object({ userId: z.string().min(3) });
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     const guest = await requireApiGuest();
     const { appId } = await params;
     const access = requireAppAccess(appId, guest.id);
@@ -31,7 +31,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const guest = await requireApiGuest();
     const { appId } = await params;
@@ -48,7 +48,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ appId: string }> },
 ) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const guest = await requireApiGuest();
     const { appId } = await params;

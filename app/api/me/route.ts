@@ -11,7 +11,7 @@ import { renameViewer } from "@/lib/services/profile";
 const patchSchema = z.object({ name: z.string() });
 
 export async function PATCH(request: Request) {
-  return withApi(async () => {
+  return withApi(request, async () => {
     assertSameOrigin(request);
     const viewer = await requireApiGuest();
     const body = await readJson(request, patchSchema);
