@@ -76,6 +76,11 @@ test("per-browser adaptive interface over one shared workspace", async ({ browse
   // 6. A proposal is generated and previewed without saving.
   await expect(pageA.getByText("Proposed change")).toBeVisible({ timeout: 40_000 });
   await expect(pageA.getByText(/Preview ·/)).toBeVisible();
+  // One description of the change: the diff. The raw operation list that used to
+  // follow it ("Move component", "Theme → dark") said the same thing twice.
+  await expect(pageA.getByRole("list", { name: "What will change" })).toBeVisible();
+  await expect(pageA.getByText("Move component", { exact: true })).toHaveCount(0);
+  await expect(pageA.getByText("Update component settings", { exact: true })).toHaveCount(0);
   await expect(pageA.locator(".surface")).toHaveAttribute("data-theme", "dark");
   await expect(pageA.locator('[data-node-type="ProgressChart"]')).toBeVisible();
 
