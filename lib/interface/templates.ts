@@ -1,5 +1,4 @@
 import { CATALOG } from "./catalog";
-import type { InterfaceOperation } from "./operations";
 import type {
   Accent,
   ComponentType,
@@ -194,39 +193,4 @@ export function selectTemplate(prompt: string): TemplateDefinition {
   const projectScore = projectSignals.filter((signal) => text.includes(signal)).length;
   if (personalScore > projectScore) return PERSONAL_TEMPLATE;
   return PROJECT_TEMPLATE;
-}
-
-export function operationLabel(operation: InterfaceOperation): string {
-  switch (operation.op) {
-    case "addComponent":
-      return `Add ${CATALOG[operation.type].label}`;
-    case "setTheme":
-      return `Theme → ${operation.theme}`;
-    case "setAccent":
-      return `Accent → ${operation.accent}`;
-    case "setDensity":
-      return `Density → ${operation.density}`;
-    case "setNavCollapsed":
-      return operation.collapsed ? "Collapse navigation" : "Expand navigation";
-    case "setVisible":
-      return operation.visible ? "Show component" : "Hide component";
-    case "moveComponent":
-      return "Move component";
-    case "removeComponent":
-      return "Remove component";
-    case "updateProps":
-      return "Update component settings";
-    case "renameComponent":
-      return `Rename → ${operation.title}`;
-    case "reorderComponents":
-      return "Reorder components";
-    case "setPageLayout":
-      return `Layout → ${operation.layout}`;
-    case "setNavWidth":
-      return `Navigation → ${operation.width}`;
-    case "setDataSource":
-      return `Bind → ${operation.dataSource ?? "none"}`;
-    default:
-      return "Update the interface";
-  }
 }

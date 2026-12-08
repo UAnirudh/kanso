@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowUp, Check, Eye, Sparkles, Wand2, X } from "lucide-react";
+import { AlertTriangle, ArrowUp, Eye, Sparkles, Wand2, X } from "lucide-react";
 import { providerLabel } from "@/lib/ai/provider";
-import { operationLabel } from "@/lib/interface/templates";
 import type { DocumentChange } from "@/lib/interface/diff";
 import type { AiInfo, AiProposalView } from "./types";
 
@@ -188,11 +187,15 @@ export function AiPanel({
               </p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#82858f]">{proposal.message}</p>
 
-              {changes.length > 0 && (
-                <div className="mt-2.5 border-t border-[#1c1f25] pt-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7f828d]">
-                    What will change
-                  </p>
+              {/* The diff is the only description of a proposal. It used to sit
+                  above the raw operation list, which repeated the same change in
+                  machine words ("Move component", "Theme → dark") — two lists for
+                  one decision, and the second one said less. */}
+              <div className="mt-2.5 border-t border-[#1c1f25] pt-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7f828d]">
+                  What will change
+                </p>
+                {changes.length > 0 ? (
                   <ul aria-label="What will change" className="mt-1.5 space-y-1">
                     {changes.map((change) => (
                       <li
@@ -214,20 +217,14 @@ export function AiPanel({
                       </li>
                     ))}
                   </ul>
-                </div>
-              )}
-
-              <ul className="mt-2.5 space-y-1 border-t border-[#1c1f25] pt-2.5">
-                {proposal.operations.map((operation, index) => (
-                  <li
-                    key={`${operation.op}-${index}`}
-                    className="flex items-start gap-1.5 text-[11px] text-[#9a9da8]"
-                  >
-                    <Check size={11} className="mt-0.5 shrink-0 text-emerald-400/70" aria-hidden />
-                    {operationLabel(operation)}
-                  </li>
-                ))}
-              </ul>
+                ) : (
+                  // An operation can be valid and still leave the document as it
+                  // was, so the section says that instead of going empty.
+                  <p className="mt-1.5 text-[11px] leading-snug text-[#8a8d98]">
+                    Nothing you can see — this request leaves your interface as it is.
+                  </p>
+                )}
+              </div>
 
               {proposal.warnings.length > 0 && (
                 <ul className="mt-2 space-y-1 border-t border-[#1c1f25] pt-2">
