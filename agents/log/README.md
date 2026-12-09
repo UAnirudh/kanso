@@ -112,3 +112,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-06 | [A guest's placeholder name no longer becomes the account's name](2026-12-06-identity-roster.md) | T-047 |
 | 2026-12-07 | [A member's name is their own label](2026-12-07-display-names.md) | T-048 |
 | 2026-12-08 | [Every 500 gets a reference a tester can quote](2026-12-08-request-references.md) | T-058 |
+| 2026-12-09 | [The tester link is live again, and a failure on it carries a reference](2026-12-09-tester-tunnel.md) | T-059 |
