@@ -113,3 +113,4 @@ Anything that needs the human's decision. Leave it empty rather than guessing.
 | 2026-12-07 | [A member's name is their own label](2026-12-07-display-names.md) | T-048 |
 | 2026-12-08 | [Every 500 gets a reference a tester can quote](2026-12-08-request-references.md) | T-058 |
 | 2026-12-09 | [The tester link is live again, and a failure on it carries a reference](2026-12-09-tester-tunnel.md) | T-059 |
+| 2026-12-09 | [A dead tester link is caught by a scheduled check, not by a tester](2026-12-09-tester-url-check.md) | T-060 |
