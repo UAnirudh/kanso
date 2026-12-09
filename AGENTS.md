@@ -230,6 +230,19 @@ UNVERIFIED without one. The repository secret `PROTECTION_TOKEN` holds a token w
 access (set 2026-11-30), so the daily job verifies all four settings; a fork pull request
 receives no secrets and still prints the gap as a warning rather than a pass.
 
+A second scheduled check watches the deployment rather than the repository.
+`.github/workflows/tester-url.yml` runs `scripts/check-tester-url.mjs` every fifteen minutes, on
+demand, and on any change to the script, the workflow or `agents/tester-url.txt`. It requires
+`/api/health` to answer `200` with `db: "up"`, `/dashboard` to end at `200` after the guest-identity
+redirect (the redirect sets a cookie, so the script carries it like a browser), and an unknown path
+to answer `404`; a failure exits non-zero with an `::error::` line naming the URL, so the red run
+says which link is dead. The URL is the repository variable `TESTER_URL` when it is set, else the
+single line in `agents/tester-url.txt` — restarting the quick tunnel prints a new host, and that file
+is the one edit. It is deliberately neither a job in `ci.yml` nor a required check: while the tester
+host is a workstation, it fails whenever that machine is off, and `protection drift` requires the
+jobs in `ci.yml` to be exactly the five required contexts. A `200` from an out-of-date image is the
+one failure it cannot see (T-055), because no response names the build.
+
 Report what you actually ran and what you did not. "Not verified" is an acceptable result;
 "verified" for something you only compiled is not.
 

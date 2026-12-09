@@ -1,0 +1,57 @@
+# Tester link: the public URL must still answer.
+#
+# The tester link is a Cloudflare quick tunnel to the container on 127.0.0.1:3211. It has gone down
+# silently twice in a week — once when the process was not running (T-059), once when the edge
+# revoked the hostname (`Unauthorized: Tunnel not found`, 2026-12-09) — and each time the first
+# person to notice was a tester. Nothing in the repository could tell us, because the deployment is
+# this machine, not an Actions runner.
+#
+# `scripts/check-tester-url.mjs` probes `/api/health` (200 and `db: "up"`), `/dashboard` after the
+# identity redirect (200) and an unknown path (404). A failure exits non-zero with an `::error::`
+# annotation naming the URL, so the red run in the Actions tab says which link is dead. GitHub
+# mails the last person who edited this file when a scheduled run fails.
+#
+# It is not a required check and must not be added to `ci.yml`: it would fail every pull request
+# taken while this machine is off, and `protection drift` requires that the jobs in `ci.yml` are
+# exactly the five required contexts.
+name: Tester link
+
+on:
+  # Every fifteen minutes: a dead link should be known within the hour, not found days later the
+  # way T-055 was. Scheduled runs are best-effort — GitHub can delay them under load — so this is
+  # "about every 15 minutes", not a guarantee.
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  # Exercise the check on its own pull request instead of waiting for a schedule, when the script,
+  # the workflow or the recorded URL changes.
+  pull_request:
+    paths:
+      - .github/workflows/tester-url.yml
+      - scripts/check-tester-url.mjs
+      - agents/tester-url.txt
+
+permissions:
+  contents: read
+
+# One probe at a time; a queued duplicate of the same quarter-hour is noise.
+concurrency:
+  group: tester-link
+  cancel-in-progress: true
+
+jobs:
+  answers:
+    name: tester link answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The script and `agents/tester-url.txt` have to be on disk. It imports nothing outside
+      # `node:*`, so there is no `npm ci` and no Node pin step to slow a 15-minute loop.
+      - uses: actions/checkout@v4
+
+      - run: node scripts/check-tester-url.mjs
+        env:
+          # Optional. When T-002 gives a durable host, set the repository variable and this wins
+          # over the committed file, so the file can keep naming the tunnel without a commit per
+          # restart. Unset (the normal case) leaves it empty and the script reads the file.
+          TESTER_URL: ${{ vars.TESTER_URL }}

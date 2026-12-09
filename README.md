@@ -78,6 +78,7 @@ and says so in the UI — it never pretends to be a model.
 | `npm run db:backup` | Write a verified snapshot of the database to `backups/` (append `-- <dir>` for another destination) |
 | `node scripts/shots.mjs` | Screenshot the running app to `screenshots/` for visual QA |
 | `node scripts/ai-provider-check.mjs` | Provider error-path check (uses an invalid key against a local server) |
+| `node scripts/check-tester-url.mjs` | Probe the public tester link — `/api/health`, `/dashboard` after the identity redirect, an unknown path — and exit non-zero with the URL when it does not answer (also runs every 15 minutes in CI) |
 
 The Playwright suite needs the browser installed once: `npm run e2e:setup`. The script
 checks the Node version, downloads Chromium, and on Linux extracts the libraries Chromium needs
